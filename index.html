@@ -313,6 +313,23 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .oc{position:relative;font:inherit;font-size:18px;font-weight:900;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:#0004;cursor:pointer}
 .oc .num{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;background:#ffd36b;color:#3b0764;font-size:15px;display:flex;align-items:center;justify-content:center}
 .oc.picked{border-color:#ffd36b}
+.listenBig{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(15,10,45,.72) 0%,rgba(15,10,45,.35) 60%,transparent 85%)}
+.listenBig.show{display:flex}
+.lbText{font-size:clamp(46px,7.2vw,120px);font-weight:900;color:#fff;text-align:center;line-height:1.2;padding:0 4vw;
+  text-shadow:0 0 30px #38bdf8,0 6px 0 #1e3a8a;animation:lbPulse 1s ease-in-out infinite}
+.lbNum{font-size:clamp(90px,16vh,200px);font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;line-height:1.1}
+@keyframes lbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.toast.big{font-size:clamp(46px,6.5vw,104px);padding:14px 50px;top:40%}
+.volCtl{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 10px;vertical-align:middle}
+.dvol{accent-color:#ffd36b;width:220px}
+.volCtl .dvol{width:110px}
+.pageBack{position:absolute;left:24px;top:20px;z-index:2;font:inherit;font-size:20px;font-weight:900;color:#fff;cursor:pointer;
+  background:rgba(30,20,80,.7);border:2px solid #ffffff66;border-radius:999px;padding:8px 20px;backdrop-filter:blur(4px)}
+.pageBack:hover,.gameBack:hover{border-color:#ffd36b}
+.gameBack{flex:none;width:52px;height:52px;border-radius:50%;font:inherit;font-size:26px;font-weight:900;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#7c5cff,#38bdf8);border:3px solid #fff;box-shadow:0 4px 14px #0007;margin-right:6px;position:relative;z-index:22}
+.top .healed{flex:1}
 .count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;pointer-events:none;z-index:8}
 
 /* ===== 說明文字放大（投影在教室後排也看得清楚） ===== */
@@ -373,6 +390,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 
 <!-- ========== SETUP ========== -->
 <section id="setup" class="screen show">
+  <button class="pageBack" id="pageBack" type="button" title="回上一頁">⬅ 回上一頁</button>
   <h1>🎵 歌聲神獸治癒所 🎵</h1>
   <div class="sub">森林裡的神獸受傷了！用全班的歌聲收集能量，把牠們治好吧！</div>
   <div class="panel">
@@ -448,6 +466,11 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
       <button class="opt" data-tol="60">🙂 標準</button>
       <button class="opt" data-tol="35">😎 嚴格</button>
     </div>
+    <div class="row"><div class="label">示範音量</div>
+      <input type="range" class="dvol" min="1" max="10" step="1"> <b class="dvolNum" style="font-size:18px"></b>
+      <button class="opt" id="dvolTest" type="button">▶ 試聽</button>
+      <span class="hint" style="margin:0">（老師人聲／鋼琴示範的大小聲，遊戲中也可以調）</span>
+    </div>
     <div class="row"><div class="label">麥克風靈敏度</div>
       <input type="range" id="sens" min="1" max="30" value="10">
       <span id="sensVal">10</span>
@@ -461,7 +484,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
       <button class="big" id="startBtn">開始治療 ✨</button>
       <div class="err" id="err"></div>
       <div class="hint">第一次會詢問麥克風權限，請按「允許」。沒有麥克風也能先試玩：遊戲中<b>按住空白鍵</b>就等於「唱得剛剛好」。<br>
-      老師快捷鍵：Enter 暫停／繼續　N 下一隻　P 播放目標音　Esc 回到設定</div>
+      老師快捷鍵：↑ ↓ 示範音量　Enter 暫停／繼續　N 下一隻　P 播放目標音　Esc 回到設定</div>
     </div>
   </div>
 </section>
@@ -469,11 +492,13 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 <!-- ========== GAME ========== -->
 <section id="game" class="screen">
   <div class="top">
+    <button class="gameBack" id="gameBack" type="button" title="回上一頁（回到設定）">⬅</button>
     <div class="healed" id="healedRow"></div>
     <div class="teamBadge" id="teamBadge" style="display:none"></div>
     <div class="timer" id="timer">⏱ 0.0 秒</div>
     <div><select id="songSel2" class="sel" style="display:none;font-size:14px;padding:5px 8px"></select>
          <button class="smallbtn" id="demoBtn" style="display:none">🔊 示範</button>
+         <span class="volCtl" title="示範音量（鍵盤 ↑ ↓ 也可以調）">🔊 示範音量 <input type="range" class="dvol" min="1" max="10" step="1"> <b class="dvolNum"></b></span>
          <button class="smallbtn" id="timbreBtn" style="display:none"></button>
          <button class="smallbtn" id="playRef" style="display:none">🔊 聽目標音</button>
          <button class="smallbtn" id="pauseBtn" style="font-size:16px;font-weight:700">⏸ 暫停</button>
@@ -578,6 +603,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 <div class="fog" id="fog"></div>
 <div class="smoke left" id="smokeL"></div><div class="smoke right" id="smokeR"></div>
 <div class="toast" id="toast"></div>
+<div class="listenBig" id="listenBig"><div class="lbText" id="lbText">👂 神獸在唱，仔細聽！</div><div class="lbNum" id="lbNum">3</div></div>
 
 <div class="loudAlert" id="loudAlert">😱 太大聲了！小聲一點～</div>
 <div class="overlay" id="pauseOv">
@@ -755,6 +781,8 @@ document.querySelectorAll('.opt').forEach(b=>{
 
 document.querySelectorAll('.tog').forEach(b=>b.addEventListener('click',()=>{ cfg[b.dataset.tog]=!cfg[b.dataset.tog]; refreshSetup(); }));
 document.getElementById('orderReset').onclick=()=>{ cfg.customOrder=[]; renderOrderPick(); };
+document.querySelectorAll('.dvol').forEach(el=>{ el.addEventListener('input',()=>setDemoVol(Number(el.value))); el.addEventListener('change',()=>setDemoVol(Number(el.value),true)); });
+document.getElementById('dvolTest').onclick=()=>setDemoVol(demoVol,true);
 /* ---- 歌曲清單（唱名泡泡內建＋在同一網站自訂的歌） ---- */
 const SONGS = [...BUILTIN, ...customs.map(s=>({...s, group:'自訂歌曲'}))].filter(s=>s && s.text);
 function fillSongSelect(sel){
@@ -863,12 +891,21 @@ function ensureAC(){
   if(!demoBus){   // 示範音（人聲／鋼琴）的總音量：放大後經過限幅器，不會破音
     const comp=actx.createDynamicsCompressor();
     comp.threshold.value=-10; comp.knee.value=6; comp.ratio.value=12; comp.attack.value=0.003; comp.release.value=0.15;
-    demoBus=actx.createGain(); demoBus.gain.value=DEMO_GAIN;
+    demoBus=actx.createGain(); demoBus.gain.value=demoGain();
     demoBus.connect(comp).connect(actx.destination);
   }
   return actx;
 }
-const DEMO_GAIN=2.8;   // 示範音量（約 +9 dB）
+let demoVol=6; try{ demoVol=Number(localStorage.getItem('heal_demoVol'))||6; }catch(e){}
+const demoGain = () => 2.8*Math.pow(1.35, demoVol-6);   // 1 格最小聲、10 格最大聲；預設 6
+function setDemoVol(v, preview){
+  demoVol=Math.max(1,Math.min(10,Math.round(v)));
+  try{ localStorage.setItem('heal_demoVol',demoVol); }catch(e){}
+  if(demoBus) demoBus.gain.setTargetAtTime(demoGain(), actx.currentTime, 0.03);
+  document.querySelectorAll('.dvol').forEach(el=>el.value=demoVol);
+  document.querySelectorAll('.dvolNum').forEach(el=>el.textContent=demoVol);
+  if(preview){ ensureAC(); loadVoices(); const n = (M==='note' && target) ? SOLFA.indexOf(target) : 0; playNote(n,null,0.9); }
+}
 function playTone(f, dur=1.2){   // 簡單提示音（音效用）
   ensureAC();
   const o=actx.createOscillator(), g=actx.createGain();
@@ -942,7 +979,7 @@ const notePc = n => (SEMI[DG(n)]+(SH(n)?1:0))%12;
 
 /* ---- 示範：電腦把整首歌彈一次（示範時不計分，避免麥克風收到喇叭聲） ---- */
 let demoOsc=[], demoUntil=0;
-function stopDemo(){ demoOsc.forEach(o=>{try{o.stop();}catch(e){}}); demoOsc=[]; demoUntil=0; if(typeof hintOn!=='undefined') hintOn=false; }
+function stopDemo(){ demoOsc.forEach(o=>{try{o.stop();}catch(e){}}); demoOsc=[]; demoUntil=0; if(typeof hintOn!=='undefined'){ hintOn=false; hideListen(); } }
 async function playDemo(song){
   ensureAC();
   if(demoUntil>actx.currentTime){ stopDemo(); return; }
@@ -1217,7 +1254,8 @@ function newTarget(){
   $('target').animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:400});
 }
 /* ---- 唱名提示音：先聽再唱 ---- */
-let hintOn=false;
+let hintOn=false, listenShown=false;
+function hideListen(){ listenShown=false; const lb=document.getElementById('listenBig'); if(lb) lb.classList.remove('show'); }
 function hintNote(total){
   if(!target) return;
   ensureAC(); stopDemo();
@@ -1234,9 +1272,9 @@ function startEcho(){
   $('stripIn').innerHTML=E.seq.map(t=>`<div class="chip" style="background:${COLORS[SOLFA.indexOf(t)%7]};width:78px">${t.hi?'<span class="hi">●</span>':''}${t.n}<div class="prog"></div></div>`).join('');
   $('stripIn').style.transform=`translateX(${$('strip').clientWidth/2-130}px)`;
   ensureAC(); stopDemo();
-  const t0=actx.currentTime+0.35;
-  E.seq.forEach((t,k)=>{ demoOsc.push(...playNote(SOLFA.indexOf(t),t0+k*0.8,0.7,0.32)); });
-  demoUntil=t0+3*0.8+0.15;
+  const t0=actx.currentTime+0.3;
+  E.seq.forEach((t,k)=>{ demoOsc.push(...playNote(SOLFA.indexOf(t),t0+k*0.85,0.75,0.32)); });
+  demoUntil=actx.currentTime+3.0;       // 神獸唱給大家聽：3 秒
   $('target').textContent='👂';
   const ch=[...$('stripIn').children];
   ch.forEach((c,k)=>setTimeout(()=>{ c.classList.add('cur'); setTimeout(()=>c.classList.remove('cur'),650); },(0.35+k*0.8)*1000));
@@ -1322,13 +1360,18 @@ function step(dt, now){
   if(actx && demoUntil>actx.currentTime){
     tBeast+=dt*1000;                     // 聽的時間不算進治療時間
     const left=Math.ceil(demoUntil-actx.currentTime);
+    if(M==='echo' || hintOn){   // 聽的時候：畫面正中央大字提醒＋倒數
+      $('lbText').textContent = M==='echo' ? '👂 神獸在唱，仔細聽！' : `👂 先聽目標音「${target.hi?'高音 ':''}${target.n}」`;
+      $('lbNum').textContent = Math.max(1,left); $('listenBig').classList.add('show'); listenShown=true;
+    }
     $('msg').textContent = M==='echo' ? '👂 神獸在唱，仔細聽…' : hintOn ? `🔊 先聽目標音「${target.hi?'高音 ':''}${target.n}」… ${left}` : '🔊 示範中，請仔細聽…'; $('msg').style.color='#9be7ff';
     $('vfill').style.height='0'; $('timer').textContent = M==='echo'?'⏱ 聽…':'⏱ 示範中'; document.body.classList.remove('tooLoud');
     resetCardFx(); renderMelody(0); if(M!=='choir'){ $('cpLabel').textContent=(hintOn&&target)?PC_NAME[target.pc]+' ★':'👂'; }
     if(M!=='choir'){ $('pverdict').textContent='👂 先聽…'; $('pverdict').style.color='#9be7ff'; $('ball').style.opacity=.25; }
     return;
   }
-  if(hintOn){ hintOn=false; toast('🎤 換你們唱！'); }
+  if(hintOn){ hintOn=false; }
+  if(listenShown){ listenShown=false; $('listenBig').classList.remove('show'); toast('🎤 換你們唱！'); $('toast').classList.add('big'); setTimeout(()=>$('toast').classList.remove('big'),1300); }
   playT+=dt;
   // ---- 現在要唱的音（tpc＝音名類別；null＝這時候不用唱；choir 模式不看音高）----
   let tpc=null;
@@ -1803,6 +1846,10 @@ function resumeGame(){
 $('pauseBtn').onclick=pauseGame;
 $('timbreBtn').onclick=()=>{ cfg.timbre={voice:'piano',piano:'both',both:'voice'}[cfg.timbre]; refreshSetup(); if(cfg.timbre!=='piano') loadVoices(); playCurrent(); };
 $('resumeBtn').onclick=resumeGame;
+$('gameBack').onclick=()=>$('backBtn').click();   // 遊戲中：回到設定頁
+// 設定頁：回到點進來之前的那一頁（例如遊戲首頁）；直接開網址進來的就沒有上一頁
+if(history.length<=1 && !document.referrer) $('pageBack').style.display='none';
+$('pageBack').onclick=()=>{ if(document.referrer && history.length>1) history.back(); else if(document.referrer) location.href=document.referrer; else history.back(); };
 $('backBtn').onclick=()=>{ $('fog').classList.remove('on'); clearFog(); resetTut(); paused=false; $('pauseOv').classList.remove('show'); stopDemo(); showCount(0); show('setup'); };
 function playCurrent(){
   if(M==='song'){ const nt=S.notes[S.ni]; if(nt&&!nt.rest) playNote(nt.n,null,1.2); }
@@ -1820,12 +1867,14 @@ addEventListener('keydown',e=>{
   if(!$('game').classList.contains('show')) return;
   if(e.key==='n'||e.key==='N'){ if(!$('healOv').classList.contains('show')&&!$('endOv').classList.contains('show')&&!$('introOv').classList.contains('show')&&!TUT){ energy=100; } }
   if(e.key==='p'||e.key==='P'){ if(M!=='choir') playCurrent(); }
+  if(e.key==='ArrowUp' || e.key==='ArrowDown'){ e.preventDefault(); setDemoVol(demoVol+(e.key==='ArrowUp'?1:-1), true); toast(`🔊 示範音量 ${demoVol}`); return; }
   if(e.key==='Enter' && TUT){ e.preventDefault(); tutNext(); return; }
   if(e.key==='Enter'){ e.preventDefault(); if($('introOv').classList.contains('show')) beginRound(); else if($('healOv').classList.contains('show')) $('nextBtn').click(); else paused?resumeGame():pauseGame(); }
   if(e.key==='Escape'){ stopDemo(); showCount(0); paused=false; $('pauseOv').classList.remove('show');$('healOv').classList.remove('show'); $('endOv').classList.remove('show'); $('introOv').classList.remove('show'); $('fog').classList.remove('on'); clearFog(); resetTut(); show('setup'); }
 });
 addEventListener('keyup',e=>{ if(e.code==='Space') spaceDown=false; });
 setSens(floorToSens(calFloor));
+setDemoVol(demoVol);
 running=true; last=performance.now(); requestAnimationFrame(loop);
 </script>
 </body>

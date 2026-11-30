@@ -731,7 +731,7 @@ const notePc = n => (SEMI[DG(n)]+(SH(n)?1:0))%12;
 
 /* ---- 示範：電腦把整首歌彈一次（示範時不計分，避免麥克風收到喇叭聲） ---- */
 let demoOsc=[], demoUntil=0;
-function stopDemo(){ demoOsc.forEach(o=>{try{o.stop();}catch(e){}}); demoOsc=[]; demoUntil=0; }
+function stopDemo(){ demoOsc.forEach(o=>{try{o.stop();}catch(e){}}); demoOsc=[]; demoUntil=0; if(typeof hintOn!=='undefined') hintOn=false; }
 async function playDemo(song){
   ensureAC();
   if(demoUntil>actx.currentTime){ stopDemo(); return; }
@@ -920,6 +920,7 @@ function beginRound(){
   tBeast=performance.now(); playT=0; last=performance.now();
   if(M==='echo') startEcho();
   if(M==='song') restartSong();
+  if(M==='note') hintNote(5);          // 一開始先聽 5 秒目標音
 }
 $('goBtn').onclick=beginRound;
 function newTarget(){
@@ -929,6 +930,15 @@ function newTarget(){
   target=t; targetGain=0;
   $('target').innerHTML = hiName(t);
   $('target').animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:400});
+}
+/* ---- 唱名提示音：先聽再唱 ---- */
+let hintOn=false;
+function hintNote(total){
+  if(!target) return;
+  ensureAC(); stopDemo();
+  const n=SOLFA.indexOf(target), t0=actx.currentTime+0.15, reps=Math.max(1,Math.round(total/2.5));
+  for(let k=0;k<reps;k++) demoOsc.push(...playNote(n,t0+k*2.5,2.4,0.32));
+  demoUntil=t0+reps*2.5; hintOn=true;
 }
 /* ---- 回音挑戰 ---- */
 const E={seq:[],i:0,hold:0};
@@ -1025,11 +1035,14 @@ function step(dt, now){
   let {level, freq, clarity} = readMic();
   // 示範／神獸唱給你聽：不計分、黑霧暫停（避免麥克風收到喇叭聲）
   if(actx && demoUntil>actx.currentTime){
-    $('msg').textContent = M==='echo' ? '👂 神獸在唱，仔細聽…' : '🔊 示範中，請仔細聽…'; $('msg').style.color='#9be7ff';
+    tBeast+=dt*1000;                     // 聽的時間不算進治療時間
+    const left=Math.ceil(demoUntil-actx.currentTime);
+    $('msg').textContent = M==='echo' ? '👂 神獸在唱，仔細聽…' : hintOn ? `🔊 先聽目標音「${target.hi?'高音 ':''}${target.n}」… ${left}` : '🔊 示範中，請仔細聽…'; $('msg').style.color='#9be7ff';
     $('vfill').style.height='0'; $('timer').textContent = M==='echo'?'⏱ 聽…':'⏱ 示範中'; document.body.classList.remove('tooLoud');
     if(M!=='choir'){ $('pverdict').textContent='👂 先聽…'; $('pverdict').style.color='#9be7ff'; $('ball').style.opacity=.25; }
     return;
   }
+  if(hintOn){ hintOn=false; toast('🎤 換你們唱！'); }
   playT+=dt;
   // ---- 現在要唱的音（tpc＝音名類別；null＝這時候不用唱；choir 模式不看音高）----
   let tpc=null;
@@ -1087,7 +1100,7 @@ function step(dt, now){
     energy = Math.max(0, Math.min(100, energy+gain*x2));
   }
   if(M==='song' && x2>1 && energy>before) energy=Math.min(100,before+(energy-before)*2);
-  if(cfg.mode==='note' && M==='note' && state==='good'){ targetGain+=energy-before; if(targetGain>=20 && energy<100) newTarget(); }
+  if(cfg.mode==='note' && M==='note' && state==='good'){ targetGain+=energy-before; if(targetGain>=34 && energy<100){ newTarget(); hintNote(2.5); } }   // 每段變身換一個音
 
   // ---- 黑霧（一律計算，用來給星星；有開「黑霧倒數」才會顯示與失敗）----
   if(!(M==='song' && S.phase==='count')) fog=Math.min(1, fog + dt/fogTime*({good:.3,off:.7,quiet:.7,idle:1,loud:2.5}[state]));
@@ -1394,6 +1407,7 @@ function resumeGame(){
   tBeast+=away; tStart+=away;            // 休息的時間不算進治療時間
   paused=false; $('pauseOv').classList.remove('show');
   last=performance.now();
+  if(M==='note') hintNote(2.5);          // 休息回來先再聽一次目標音
   if(cfg.mode==='song' && cfg.pace==='beat' && S.ni<S.notes.length){   // 跟拍：從這個音重新數 4 拍再開始
     S.t=0; S.gain[S.ni]=0; S.phase='count'; S.countT=0; S.lastTick=-1; markStrip();
   }

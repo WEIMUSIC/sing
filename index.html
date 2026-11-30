@@ -333,7 +333,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
     <div class="row teamOnly" style="display:none"><div class="label">每隊治療</div>
       <button class="opt on" data-per="1">1 隻</button>
       <button class="opt" data-per="2">2 隻</button>
-      <span class="hint" style="margin:0">💎鑽石　🩷粉鑽　💛黃鑽　💚綠寶石　💙藍寶石　💜紫寶石</span>
+      <span class="hint" style="margin:0;font-size:16px;font-weight:700"><span style="color:#f87171">🟥第一組</span>　<span style="color:#fde047">🟨第二組</span>　<span style="color:#4ade80">🟩第三組</span>　<span style="color:#60a5fa">🟦第四組</span>　<span style="color:#c084fc">🟪第五組</span>　<span style="color:#e5e7eb">⬛其他組</span></span>
     </div>
     <div class="row"><div class="label">挑戰元素</div>
       <button class="tog on" data-tog="fog">🌫 黑霧倒數<small>太慢會被黑霧吞沒</small></button>
@@ -879,8 +879,11 @@ let lineup=[], idx=0, energy=0, running=false, tStart=0, tBeast=0, results=[];
 let streak=0, loudTime=0, spaceDown=false, target=null, targetGain=0, lastOrb=0, smoothLv=0;
 let rounds=[], R=null, M='choir', mission=null, fog=0, fogTime=30, stage=0, combo=0, nextPerfect=1.5, playT=0, lastNote=0, lastHit=0;
 let curZQ=Z_QUIET, curZL=Z_LOUD, bossAtk=0, bossWarn=false, drainShown=false;
-const TEAMS=[{n:'鑽石隊',e:'💎',c:'#e0f2fe'},{n:'粉鑽隊',e:'🩷',c:'#fbcfe8'},{n:'黃鑽隊',e:'💛',c:'#fde68a'},
-             {n:'綠寶石隊',e:'💚',c:'#bbf7d0'},{n:'藍寶石隊',e:'💙',c:'#bfdbfe'},{n:'紫寶石隊',e:'💜',c:'#e9d5ff'}];
+// 隊伍：bg＝橫幅底色、fg＝深色底上的文字顏色、tc＝橫幅上的文字顏色
+const TEAMS=[{n:'第一組',e:'🟥',bg:'#ef4444',fg:'#f87171',tc:'#fff'},{n:'第二組',e:'🟨',bg:'#facc15',fg:'#fde047',tc:'#1e1b4b'},
+             {n:'第三組',e:'🟩',bg:'#22c55e',fg:'#4ade80',tc:'#fff'},{n:'第四組',e:'🟦',bg:'#3b82f6',fg:'#60a5fa',tc:'#fff'},
+             {n:'第五組',e:'🟪',bg:'#a855f7',fg:'#c084fc',tc:'#fff'},{n:'其他組',e:'⬛',bg:'#111827',fg:'#e5e7eb',tc:'#fff'}];
+const teamStyle = T => `background:${T.bg};color:${T.tc};${T.e==='⬛'?'border:3px solid #e5e7eb;':''}`;
 const MISSIONS=[
   {id:'normal',icon:'🌟',t:'治好牠！',d:'用好聽的歌聲，把能量送給神獸',w:2,modes:['choir','note','song']},
   {id:'p',icon:'🌙',t:'輕聲任務',d:'神獸睡著了…請用「小小聲 p」唱，太大聲會把牠吵醒！',w:1,modes:['choir','note','song']},
@@ -955,8 +958,8 @@ function loadRound(){
   $('beast').className='beast';
   $('msg').textContent='用溫柔穩定的聲音治療牠～'; $('msg').style.color='#fff';
   const tb=$('teamBadge');
-  if(R.team!==null && R.team!==undefined){ const T=TEAMS[R.team]; tb.style.display=''; tb.textContent=`${T.e} ${T.n}`; tb.style.background=T.c; }
-  else if(cfg.teams>0){ tb.style.display=''; tb.textContent='🌈 全班合力'; tb.style.background='#fde68a'; }
+  if(R.team!==null && R.team!==undefined){ const T=TEAMS[R.team]; tb.style.display=''; tb.textContent=`${T.e} ${T.n}`; tb.style.cssText=teamStyle(T); }
+  else if(cfg.teams>0){ tb.style.cssText='background:#fde68a;color:#1e1b4b'; tb.textContent='🌈 全班合力'; }
   else tb.style.display='none';
   const pitchy = M!=='choir';
   $('noteBox').style.display = pitchy?'block':'none';
@@ -986,8 +989,8 @@ function calcFogTime(){
 }
 function showIntro(){
   const b=R.beast, T=(R.team!==null && R.team!==undefined)?TEAMS[R.team]:null, tb=$('introTeam');
-  if(T){ tb.style.display='inline-block'; tb.textContent=`${T.e} ${T.n} 上場！`; tb.style.background=T.c; }
-  else if(R.boss){ tb.style.display='inline-block'; tb.textContent='👹 最後一關！'; tb.style.background='#fca5a5'; }
+  if(T){ tb.style.display='inline-block'; tb.textContent=`${T.e} ${T.n} 上場！`; tb.style.cssText='display:inline-block;'+teamStyle(T); }
+  else if(R.boss){ tb.style.cssText='display:inline-block;background:#fca5a5;color:#1e1b4b'; tb.textContent='👹 最後一關！'; }
   else tb.style.display='none';
   $('introBeast').innerHTML = (R.boss? BOSS_HTML : beastImg(b)) + `<div class="cap">${b.n}</div>`;
   const m = R.boss ? {icon:'⚔️',t:'全班合力！',d:'魔王會反擊！看到「魔王要反擊了」時，大家一起唱準就能擋住！'} : mission;
@@ -1448,7 +1451,7 @@ function render(){
 function renderTop(){
   if(cfg.teams>0){
     $('healedRow').innerHTML = TEAMS.slice(0,cfg.teams).map((T,i)=>
-      `<span class="tchip ${R && R.team===i?'cur':''}" style="color:${T.c}">${T.e} ${teamStars(i)}⭐</span>`).join('');
+      `<span class="tchip ${R && R.team===i?'cur':''}" style="color:${T.fg}">${T.e} ${T.n} ${teamStars(i)}⭐</span>`).join('');
   } else {
     $('healedRow').innerHTML = rounds.map((r,i)=>{
       const res=results.find(x=>x.r===r);
@@ -1516,13 +1519,13 @@ function nextLabel(){
 }
 function showResult(ok, secs, stars){
   const b=R.beast, T=(R.team!==null&&R.team!==undefined)?TEAMS[R.team]:null;
-  const ot=$('ovTeam'); if(T){ ot.style.display='inline-block'; ot.textContent=`${T.e} ${T.n}`; ot.style.background=T.c; } else ot.style.display='none';
+  const ot=$('ovTeam'); if(T){ ot.style.display='inline-block'; ot.textContent=`${T.e} ${T.n}`; ot.style.cssText='display:inline-block;'+teamStyle(T); } else ot.style.display='none';
   $('ovBeast').innerHTML=beastImg(b); $('ovBeast').style.filter = ok?'':'grayscale(1) brightness(.5)';
   $('ovBeast').className = ok?'beast happy':'beast';
   $('ovTitle').textContent = ok ? `${b.n} 康復了！` : `😢 黑霧把 ${b.n} 帶走了…`;
   $('ovStars').innerHTML = starsHTML(stars);
   $('ovText').textContent = ok ? `${b.thx}（用了 ${secs.toFixed(1)} 秒）` : '別灰心！唱得穩、唱得準，黑霧就追不上你們！';
-  $('miniBoard').innerHTML = cfg.teams>0 ? TEAMS.slice(0,cfg.teams).map((t,i)=>`<span class="tchip" style="color:${t.c};background:#0005;padding:4px 12px;border-radius:999px;font-weight:900;font-size:20px">${t.e} ${teamStars(i)}⭐</span>`).join('') : '';
+  $('miniBoard').innerHTML = cfg.teams>0 ? TEAMS.slice(0,cfg.teams).map((t,i)=>`<span class="tchip" style="color:${t.fg};background:#0005;padding:4px 12px;border-radius:999px;font-weight:900;font-size:20px">${t.e} ${teamStars(i)}⭐</span>`).join('') : '';
   $('retryBtn').style.display = (!ok && cfg.teams===0) ? 'inline-block' : 'none';
   $('nextBtn').textContent = nextLabel();
   $('healOv').classList.add('show');
@@ -1560,8 +1563,8 @@ function endGame(bossWon){
   let html='';
   if(cfg.teams>0){
     const rank=TEAMS.slice(0,cfg.teams).map((T,i)=>({T,i,s:teamStars(i),t:teamTime(i)})).sort((a,b)=>b.s-a.s||a.t-b.t);
-    html='<div class="board">'+rank.map((x,k)=>`<div class="brow ${k===0?'first':''}"><span>${['🥇','🥈','🥉'][k]||'　'}</span><span class="nm" style="color:${x.T.c}">${x.T.e} ${x.T.n}</span><span>${x.s} ⭐</span><span class="sub">${x.t.toFixed(1)} 秒</span></div>`).join('')+'</div>'
-      + `<div style="margin-top:10px;font-size:22px;font-weight:900;color:var(--gold)">🏆 冠軍：${rank[0].T.e} ${rank[0].T.n}！請老師頒發寶石 💎</div>`;
+    html='<div class="board">'+rank.map((x,k)=>`<div class="brow ${k===0?'first':''}"><span>${['🥇','🥈','🥉'][k]||'　'}</span><span class="nm" style="color:${x.T.fg}">${x.T.e} ${x.T.n}</span><span>${x.s} ⭐</span><span class="sub">${x.t.toFixed(1)} 秒</span></div>`).join('')+'</div>'
+      + `<div style="margin-top:10px;font-size:22px;font-weight:900;color:var(--gold)">🏆 冠軍：${rank[0].T.e} ${rank[0].T.n}！請老師頒發獎勵 🎉</div>`;
   } else {
     html = results.filter(x=>!x.r.boss).map(x=>`${beastImg(x.r.beast,'tiny')} ${x.r.beast.n}：${x.ok?starsHTML(x.stars).replace(/class="/g,'style="font-size:22px" class="'):'😢 被黑霧帶走'}${x.ok?'　'+x.secs.toFixed(1)+' 秒':''}`).join('<br>')
       + `<br><b style="color:var(--gold)">全班共得 ${results.reduce((s,x)=>s+x.stars,0)} 顆星 ⭐</b>`;

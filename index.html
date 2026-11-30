@@ -287,12 +287,15 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .meterwrap{display:none!important}
 #noteBox{display:none!important}
 .cardRow{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,24px);position:relative}
-.melody{position:relative;width:min(30vw,520px);height:min(42vh,58vw);display:none}
+.melody{position:relative;width:min(40vw,760px);height:min(42vh,58vw);display:none;order:3}
+.miniMeter{order:1} .beastbox{order:2}
+.melody.beatMode .mn{transition:top .3s ease,opacity .3s,width .3s,height .3s}
+.melody::after{content:'';position:absolute;right:0;top:8%;bottom:8%;width:60px;background:linear-gradient(90deg,transparent,rgba(42,31,92,.9));pointer-events:none}
 .melody.on{display:block}
 .melLine{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .melLine polyline{fill:none;stroke:#ffffff70;stroke-width:3;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
-.melNow{position:absolute;left:0;right:-30px;top:50%;border-top:3px dashed #ffd36b99}
-.melCap{position:absolute;left:0;bottom:-6px;font-size:clamp(14px,1.8vh,18px);font-weight:900;opacity:.75}
+.melNow{position:absolute;left:-30px;right:0;top:50%;border-top:3px dashed #ffd36b99}
+.melCap{position:absolute;right:0;bottom:-6px;font-size:clamp(14px,1.8vh,18px);font-weight:900;opacity:.75}
 .mn{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;
   text-shadow:0 1px 3px #0009;border:3px solid #ffffffaa;transition:top .35s ease,left .35s ease,opacity .35s,width .35s,height .35s}
 .mn .hi{position:absolute;top:2px;font-size:10px}
@@ -329,7 +332,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .tutTitle{font-size:clamp(26px,min(3.6vw,5vh),50px)}
 .tutLines{font-size:clamp(18px,min(2.2vw,3.1vh),30px);line-height:1.55}
 .tutBox{max-height:94vh;overflow-y:auto;padding:20px 28px}
-.melCap{font-size:clamp(18px,2.3vh,24px);bottom:-14px}
+.melCap{font-size:clamp(18px,2.3vh,24px);bottom:-14px;right:0;left:auto}
 .mn .tag{font-size:clamp(18px,2.5vh,26px);padding:3px 12px}
 .cpBand span{font-size:clamp(20px,3vh,32px)}
 .overlay p{font-size:clamp(22px,2.6vw,32px)}
@@ -501,7 +504,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
         <svg class="melLine" id="melLine" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="melPoly" points=""/></svg>
         <div class="melNow"></div>
         <div id="melNotes"></div>
-        <div class="melCap">⬅ 接下來要唱</div>
+        <div class="melCap">⬅ 音符從右邊飛過來</div>
       </div>
       <div class="beastbox" id="beastbox">
         <div class="cardGlow" id="cardGlow"></div>
@@ -1099,7 +1102,7 @@ function loadRound(){
   if(pitchy) loadVoices();
   if(M==='note'){ noteQ=[]; target=null; newTarget(); }
   if(M==='song') prepSong();
-  melKey='';
+  melKey=''; melEls.clear(); $('melNotes').innerHTML='';
   if(M==='echo'){ $('stripIn').innerHTML=''; $('target').textContent='👂'; }
   fogTime = calcFogTime();
   $('efog').style.display = cfg.fog?'':'none'; $('energyBar').classList.remove('drain'); drainShown=false;
@@ -1107,7 +1110,7 @@ function loadRound(){
 
   setTips(); renderTop(); render();
   $('introTips').innerHTML='<b style="color:#ffd36b">💡 治療秘訣</b><br>'+$('tips').innerHTML;
-  $('legend').innerHTML = '<div>🟢 剛剛好</div><div>🔴 太大聲</div>' + (M!=='choir' ? '<div>✨ 光球停在線上</div><div>⬅ 下一個音</div>' : '');
+  $('legend').innerHTML = '<div>🟢 剛剛好</div><div>🔴 太大聲</div>' + (M!=='choir' ? '<div>✨ 光球停在線上</div><div>⬅ 音符飛過來</div>' : '');
   showIntro();
 }
 function songSecs(){ return cfg.pace==='beat' ? S.totalBeats*S.beatSec + 4*S.beatSec : S.notes.filter(x=>!x.rest).length*1.0; }
@@ -1148,7 +1151,7 @@ function startTutorial(){
     `★ 卡片中間的金色線＝要唱的音（現在是「${name}」）`,
     '✨ 你們的聲音是一顆光球，停在金色線上就對了',
     '⬆ 光球在線下面 → 唱高一點；⬇ 在上面 → 唱低一點',
-    '⬅ 左邊是接下來要唱的音，越高的音放越上面',
+    '⬅ 右邊飛過來的是接下來要唱的音，越高的音放越上面',
     '<b>先按「🔊 聽目標音」，再一起唱唱看！</b>']});
   $('tutDim').classList.add('show');
   $('msg').textContent='👋 先來認識一下…'; $('msg').style.color='#fff';
@@ -1199,7 +1202,7 @@ function reallyBegin(){
   if(M==='note') hintNote(5);          // 一開始先聽 5 秒目標音
 }
 $('goBtn').onclick=beginRound;
-let noteQ=[];
+let noteQ=[], noteBase=0;
 function pickNote(prev){
   const [a,b] = RANGES[cfg.range] || [0,3], pool = SOLFA.slice(a,b);
   let t; do{ t=pool[Math.floor(Math.random()*pool.length)]; }while(prev && pool.length>1 && t===prev);
@@ -1209,7 +1212,7 @@ function newTarget(){
   if(!noteQ.length) noteQ=[pickNote(target)];
   const t=noteQ.shift();
   noteQ.push(pickNote(noteQ.length?noteQ[noteQ.length-1]:t)); while(noteQ.length<2) noteQ.push(pickNote(noteQ[noteQ.length-1]));
-  target=t; targetGain=0;
+  target=t; targetGain=0; noteBase++;
   $('target').innerHTML = hiName(t);
   $('target').animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:400});
 }
@@ -1227,7 +1230,7 @@ const E={seq:[],i:0,hold:0};
 function startEcho(){
   const [a,b]=RANGES[cfg.range]||[0,3], pool=SOLFA.slice(a,b);
   E.seq=[]; for(let k=0;k<3;k++){ let t; do{ t=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && E.seq.length && t===E.seq[E.seq.length-1]); E.seq.push(t); }
-  E.i=0; E.hold=0;
+  E.i=0; E.hold=0; E.rid=(E.rid||0)+1;
   $('stripIn').innerHTML=E.seq.map(t=>`<div class="chip" style="background:${COLORS[SOLFA.indexOf(t)%7]};width:78px">${t.hi?'<span class="hi">●</span>':''}${t.n}<div class="prog"></div></div>`).join('');
   $('stripIn').style.transform=`translateX(${$('strip').clientWidth/2-130}px)`;
   ensureAC(); stopDemo();
@@ -1534,11 +1537,21 @@ function updateLadder(tpc,singing,lv,freq,state,detName){
 /* ---- 旋律小路：現在的音貼著卡片，接下來的音往左排，依高低上下擺 ---- */
 const semiOf = n => SEMI[DG(n)]+12*OC(n)+(SH(n)?1:0);
 const solItem = t => { const i=SOLFA.indexOf(t); return {name:t.n, hi:!!t.hi, s:semiOf(i), col:COLORS[i%7]}; };
-let melKey='';
+let melKey='', melEls=new Map();
 function melodyList(){
-  if(M==='song'){ const out=[]; for(let k=S.ni;k<S.notes.length && out.length<6;k++){ const x=S.notes[k]; if(!x.rest) out.push({name:NM(x.n), hi:OC(x.n)>0, s:semiOf(x.n), col:COLORS[DG(x.n)], k}); } return out; }
-  if(M==='echo') return E.seq.length ? E.seq.slice(E.i).map(solItem) : [];
-  if(M==='note') return target ? [target,...noteQ].slice(0,3).map(solItem) : [];
+  // 每個音：t＝還有幾秒輪到它（跟拍挑戰用）、slot＝排在第幾個（其他模式用）
+  if(M==='song'){
+    const out=[], beat=cfg.pace==='beat';
+    let t = beat ? -S.t + (S.phase==='count' ? 4*S.beatSec - S.countT : 0) : 0, slot=0;
+    for(let k=S.ni;k<S.notes.length && out.length<10;k++){
+      const x=S.notes[k];
+      if(!x.rest){ out.push({id:'k'+k, name:NM(x.n), hi:OC(x.n)>0, s:semiOf(x.n), col:COLORS[DG(x.n)], k, t:Math.max(0,t), slot}); slot++; }
+      if(beat){ t+=x.beats*S.beatSec; if(t>6) break; }
+    }
+    return out;
+  }
+  if(M==='echo') return E.seq.length ? E.seq.slice(E.i).map((t,i)=>({...solItem(t), id:`e${E.rid}-${E.i+i}`, slot:i, t:0})) : [];
+  if(M==='note') return target ? [target,...noteQ].slice(0,3).map((t,i)=>({...solItem(t), id:'n'+(noteBase+i), slot:i, t:0})) : [];
   return [];
 }
 function renderMelody(prog){
@@ -1546,21 +1559,32 @@ function renderMelody(prog){
   const on = M!=='choir';
   mel.classList.toggle('on', on); $('cpLabel').classList.toggle('hide', on);
   if(!on) return;
+  const beat = M==='song' && cfg.pace==='beat';
+  mel.classList.toggle('beatMode', beat);
   const L=melodyList(), key=L.map(x=>x.name+x.s+(x.k??'')).join('|');
-  if(key!==melKey){
-    melKey=key;
-    const s0=L.length?L[0].s:0, n=Math.max(L.length,4), pts=[];
-    $('melNotes').innerHTML = L.map((x,k)=>{
-      const rel=x.s-s0, y=50-Math.max(-6,Math.min(6,rel))*7, xp=96-k*(92/(n-0.4));
-      pts.push(`${xp},${y}`);
-      const sz = k===0 ? 'clamp(58px,8vh,78px)' : k===1 ? 'clamp(48px,6.4vh,62px)' : 'clamp(38px,5vh,50px)';
-      const fs = k===0 ? 'clamp(20px,3vh,28px)' : 'clamp(15px,2.2vh,21px)';
-      const tag = k===1 ? `<span class="tag">${rel>0?'⬆ 高一點':rel<0?'⬇ 低一點':'＝ 一樣'}</span>` : '';
-      return `<div class="mn ${k===0?'cur':''}" style="left:${xp}%;top:${y}%;width:${sz};height:${sz};font-size:${fs};background-color:${x.col};opacity:${k===0?1:Math.max(.35,1-k*0.14)}">${x.hi?'<span class="hi">●</span>':''}${x.name}${tag}</div>`;
-    }).join('');
-    $('melPoly').setAttribute('points', pts.join(' '));
-  }
-  const cur=$('melNotes').firstElementChild; if(cur) cur.style.setProperty('--p', Math.max(0,Math.min(1,prog||0)));
+  const W=mel.clientWidth||600, x0=46, pps=(W-x0)/4.2, slotW=Math.min(150,(W-x0)/5);
+  const xOf = x => beat ? x0 + x.t*pps : x0 + x.slot*slotW;     // 音符從右邊往左飛到卡片
+  const s0 = L.length ? L[0].s : 0, box=$('melNotes'), seen=new Set(), pts=[];
+  const nextIdx = L[0] && L[0].t===0 ? 1 : 0;
+  L.forEach((x,i)=>{
+    const rel=x.s-s0, y=50-Math.max(-6,Math.min(6,rel))*7, xp=xOf(x), now = i===0 && x.t===0;
+    let el=melEls.get(x.id);
+    if(!el){ el=document.createElement('div'); el.className='mn'; el.style.left=(W+40)+'px'; el.style.top=y+'%'; el.style.opacity=0; box.appendChild(el); melEls.set(x.id,el); void el.offsetWidth; }
+    const tag = i===nextIdx && i>0 ? `<span class="tag">${rel>0?'⬆ 高一點':rel<0?'⬇ 低一點':'＝ 一樣'}</span>` : '';
+    const sig = x.name+'|'+x.hi+'|'+tag+'|'+now+'|'+(i<=1);
+    if(el._sig!==sig){ el._sig=sig;
+      el.innerHTML=(x.hi?'<span class="hi">●</span>':'')+x.name+tag; el.classList.toggle('cur',now);
+      const sz = now ? 'clamp(58px,8vh,78px)' : i<=1 ? 'clamp(48px,6.4vh,62px)' : 'clamp(40px,5.2vh,52px)';
+      el.style.width=sz; el.style.height=sz; el.style.fontSize = now ? 'clamp(20px,3vh,28px)' : 'clamp(16px,2.3vh,22px)'; el.style.backgroundColor=x.col; }
+    el.style.left=xp+'px'; el.style.top=y+'%';
+    const tg=el.querySelector('.tag'); if(tg) tg.style.visibility = (xp-x0>95 || !beat) ? 'visible' : 'hidden';   // 太靠近現在的音時先不顯示，避免疊在一起
+    el.style.opacity = xp>W-20 ? 0 : (i===0 ? 1 : Math.max(.45, 1-(xp-x0)/W*0.6));
+    seen.add(x.id);
+    if(xp<=W) pts.push(`${xp/W*100},${y}`);
+  });
+  melEls.forEach((el,id)=>{ if(!seen.has(id)){ melEls.delete(id); el.style.left=(x0-60)+'px'; el.style.opacity=0; setTimeout(()=>el.remove(),400); } });   // 唱完的音往左飛進卡片後消失
+  $('melPoly').setAttribute('points', pts.join(' '));
+  const cur=$('melNotes').querySelector('.mn.cur'); if(cur) cur.style.setProperty('--p', Math.max(0,Math.min(1,prog||0)));
 }
 function melodyProgress(){
   if(M==='song'){ const nt=S.notes[S.ni]; if(!nt||nt.rest) return 0; return cfg.pace==='beat' ? S.t/(nt.beats*S.beatSec) : S.hold/HOLD; }

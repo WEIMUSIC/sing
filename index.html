@@ -252,6 +252,26 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .tutLines{font-size:clamp(18px,1.9vw,26px);font-weight:700;line-height:1.75}
 .tutLines b{color:#7cf7c9}
 .tutBox .big{margin-top:16px}
+.cardGlow{position:absolute;inset:2% 1%;border-radius:10%/6%;pointer-events:none;transition:box-shadow .2s;z-index:0}
+.cardGlow.good{box-shadow:0 0 30px 10px rgba(74,222,128,.75),0 0 80px 24px rgba(74,222,128,.35)}
+.cardGlow.quiet{box-shadow:0 0 16px 3px rgba(148,163,184,.45)}
+.cardGlow.loud{animation:redFlash .22s ease-in-out infinite alternate}
+@keyframes redFlash{from{box-shadow:0 0 30px 12px rgba(239,68,68,.6)}to{box-shadow:0 0 70px 30px rgba(239,68,68,1),0 0 0 6px rgba(239,68,68,.9)}}
+.beastbox .beast{position:relative;z-index:1}
+.beastbox.quake{animation:quake .12s linear infinite}
+@keyframes quake{0%{translate:0 0;rotate:0deg}25%{translate:-14px 4px;rotate:-2.5deg}50%{translate:12px -4px;rotate:2.5deg}75%{translate:-9px 2px;rotate:-1deg}100%{translate:0 0;rotate:0deg}}
+.mood{z-index:6;transition:top .15s,right .15s,font-size .15s,transform .15s}
+.mood.big{top:50%;right:50%;transform:translate(50%,-50%);font-size:min(20vh,26vw);filter:drop-shadow(0 0 24px #ef4444)}
+.cardPitch{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
+.cpBand{position:absolute;left:-7%;right:-7%;top:50%;height:var(--h,20%);transform:translateY(-50%);background:rgba(255,211,107,.22);
+  border-top:3px solid #ffd36b;border-bottom:3px solid #ffd36b;box-shadow:0 0 18px #ffd36baa,inset 0 0 14px #ffd36b66;border-radius:8px;transition:opacity .2s}
+.cpBand span{position:absolute;left:-4px;top:50%;transform:translate(-100%,-50%);background:#ffd36b;color:#3b0764;font-weight:900;font-size:clamp(16px,2.4vh,26px);padding:2px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 0 12px #ffd36b}
+.cpOrb{position:absolute;left:50%;top:50%;width:clamp(46px,7vh,68px);height:clamp(46px,7vh,68px);transform:translate(-50%,-50%);border-radius:50%;opacity:0;
+  display:flex;align-items:center;justify-content:center;font-size:clamp(22px,3.4vh,32px);font-weight:900;color:#1e1b4b;
+  background:radial-gradient(circle,#fff 0 28%,#bae6fd 48%,#38bdf8 70%);box-shadow:0 0 24px 6px #38bdf8;transition:top .09s linear,opacity .2s,background .15s,box-shadow .15s}
+.cpOrb.ok{background:radial-gradient(circle,#fff 0 28%,#bbf7d0 48%,#22c55e 70%);box-shadow:0 0 30px 10px #4ade80,0 0 70px 20px #4ade8088}
+.cpOrb.near{background:radial-gradient(circle,#fff 0 28%,#fef08a 48%,#eab308 70%);box-shadow:0 0 24px 6px #facc15}
+.cpOrb.far{background:radial-gradient(circle,#fff 0 28%,#fecaca 48%,#ef4444 70%);box-shadow:0 0 24px 6px #ef4444}
 .count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;pointer-events:none;z-index:8}
 </style>
 </head>
@@ -378,12 +398,14 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
     <div class="center">
       <div class="cname" id="cname"></div>
       <div class="story" id="story"></div>
-      <div class="beastbox">
+      <div class="beastbox" id="beastbox">
+        <div class="cardGlow" id="cardGlow"></div>
         <div class="aura" id="aura"></div>
         <div class="beast" id="beast"></div>
         <div class="boss" id="boss" style="display:none"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
         <div class="bandage" id="band1" style="left:8%;top:30%">🩹</div>
         <div class="bandage" id="band2" style="right:6%;bottom:14%">🩹</div>
+        <div class="cardPitch" id="cardPitch"><div class="cpBand" id="cpBand"><span id="cpLabel">Do ★</span></div><div class="cpOrb" id="cpOrb">♪</div></div>
         <div class="mood" id="mood">💧</div>
       </div>
       <div class="msg" id="msg">準備好就開始唱吧！</div>
@@ -943,7 +965,7 @@ function loadRound(){
   if(M==='echo'){ $('stripIn').innerHTML=''; $('target').textContent='👂'; }
   fogTime = calcFogTime();
   $('fogbar').style.display = cfg.fog?'':'none';
-  $('fog').classList.remove('on'); clearFog();
+  $('fog').classList.remove('on'); clearFog(); resetCardFx(); $('cardPitch').style.display = M==='choir'?'none':'block';
   $('laneGoal').innerHTML = R.boss ? '<div class="tree">🌳</div>' : beastImg(R.beast);
   setTips(); renderTop(); render();
   showIntro();
@@ -981,6 +1003,7 @@ function startTutorial(){
     '😊 停在中間「剛剛好」→ 神獸最喜歡',
     mission.id==='p' ? '🌙 這次是輕聲任務：綠色區在下面，要小小聲唱' : mission.id==='f' ? '💪 這次是宏亮任務：綠色區在上面，要唱飽滿一點' : '😱 衝到上面紅色「太大聲」→ 神獸會被嚇到',
     '🤫 在最下面「太小聲」→ 神獸聽不到',
+    '👀 也可以看神獸卡片：<b style="color:#4ade80">綠光</b>＝剛剛好，<b style="color:#f87171">紅光發抖</b>＝太大聲',
     '<b>現在大家一起唱「啊～」試試看！</b>']}];
   if(M!=='choir') tutSteps.push({el:$('noteBox'), title:'🎯 這是「音高梯子」', listen:true, lines:[
     `★ 金色那一格是要唱的音（現在是「${name}」）`,
@@ -988,6 +1011,7 @@ function startTutorial(){
     '😊 球跑進金色格子 → 唱準了！',
     '⬆ 球在金色下面 → 唱高一點',
     '⬇ 球在金色上面 → 唱低一點',
+    '✨ 神獸卡片中間也有發光的線，讓光球停在線上就對了',
     '<b>先按「🔊 聽目標音」，再一起唱唱看！</b>']});
   $('tutDim').classList.add('show');
   $('msg').textContent='👋 先來認識一下…'; $('msg').style.color='#fff';
@@ -1153,6 +1177,7 @@ function step(dt, now){
     const left=Math.ceil(demoUntil-actx.currentTime);
     $('msg').textContent = M==='echo' ? '👂 神獸在唱，仔細聽…' : hintOn ? `🔊 先聽目標音「${target.hi?'高音 ':''}${target.n}」… ${left}` : '🔊 示範中，請仔細聽…'; $('msg').style.color='#9be7ff';
     $('vfill').style.height='0'; $('timer').textContent = M==='echo'?'⏱ 聽…':'⏱ 示範中'; document.body.classList.remove('tooLoud');
+    resetCardFx(); if(M!=='choir'){ $('cpLabel').textContent=(hintOn&&target)?PC_NAME[target.pc]+' ★':'👂'; }
     if(M!=='choir'){ $('pverdict').textContent='👂 先聽…'; $('pverdict').style.color='#9be7ff'; $('ball').style.opacity=.25; }
     return;
   }
@@ -1188,7 +1213,7 @@ function step(dt, now){
   // ---- 判斷 ----
   let state='idle', cents=null, detName='—';
   if(singing){ const r=Math.round(69+12*Math.log2(freq/440)); detName=PC_NAME[((r%12)+12)%12]; }
-  if(lv>curZL){ loudTime+=dt; if(loudTime>1.0) state='loud'; } else loudTime=Math.max(0,loudTime-dt*2);
+  if(lv>curZL){ loudTime+=dt; if(loudTime>0.15) state='loud'; } else loudTime=Math.max(0,loudTime-dt*2);   // 太大聲：馬上停止加能量
   if(state!=='loud' && lv>curZQ && singing){
     if(M==='choir') state='good';
     else if(tpc===null) state='idle';
@@ -1200,6 +1225,13 @@ function step(dt, now){
     }
   } else if(state!=='loud' && lv>0.03 && lv<=curZQ && singing){ state='quiet'; }
   document.body.classList.toggle('tooLoud', loudTime>0.3);
+  // ---- 卡片本身就是音量指示：綠光＝剛剛好、紅光震動＝太大聲 ----
+  const quake = state==='loud';
+  $('cardGlow').className='cardGlow '+(quake?'loud':(vz==='good'?'good':(vz==='quiet'?'quiet':'')));
+  $('beastbox').classList.toggle('quake', quake);
+  $('mood').classList.toggle('big', quake);
+  if(quake) $('mood').textContent='😱';
+  updateCardPitch(tpc,singing,lv,freq);
   if(TUT){ if(M!=='choir') updateLadder(tpc,singing,lv,freq,state,detName); return; }   // 開場介紹：只讓大家試唱看畫面
 
   if(state==='good'){ streak+=dt; } else streak=Math.max(0,streak-dt*1.5);
@@ -1219,7 +1251,7 @@ function step(dt, now){
   if(cfg.mode==='note' && M==='note' && state==='good'){ targetGain+=energy-before; if(targetGain>=34 && energy<100){ newTarget(); hintNote(2.5); } }   // 每段變身換一個音
 
   // ---- 黑霧（一律計算，用來給星星；有開「黑霧倒數」才會顯示與失敗）----
-  if(!(M==='song' && S.phase==='count')) fog=Math.min(1, fog + dt/fogTime*({good:.3,off:.7,quiet:.7,idle:1,loud:2.5}[state]));
+  if(!(M==='song' && S.phase==='count')) fog=Math.min(1, fog + dt/fogTime*({good:.3,off:.7,quiet:.7,idle:1,loud:loudTime>1?2.5:1}[state]));
 
   // ---- 魔王反擊 ----
   if(R.boss){
@@ -1253,7 +1285,7 @@ function step(dt, now){
   };
   msg.textContent=msgs[state][0]; msg.style.color=msgs[state][1];
   if(cfg.fog && fog>0.75 && state!=='good'){ msg.textContent='🌫 黑霧快來了！快唱！'; msg.style.color='#c4b5fd'; }
-  mood.textContent = state==='loud'?'😖':(state==='good'?'💖':(stage>=2?'🙂':(stage>=1?'😌':'💧')));
+  mood.textContent = state==='loud'?'😱':(state==='good'?'🥰':(stage>=2?'🙂':(stage>=1?'😌':'💧')));
   if(M==='song'){
     if(S.phase==='count') { msg.textContent='聽滴答聲，準備開始…'; msg.style.color='#ffd36b'; }
     else if(state==='idle' && S.notes[S.ni] && S.notes[S.ni].rest){ msg.textContent='休止符～換口氣'; msg.style.color='#9be7ff'; }
@@ -1355,6 +1387,25 @@ function updateLadder(tpc,singing,lv,freq,state,detName){
       ball.style.opacity=.25; ball.className='ball'; ball.textContent='🎤';
       pv.textContent='🎤 唱出聲音來～'; pv.style.color='#fff';
     }
+}
+function updateCardPitch(tpc,singing,lv,freq){
+  const cp=$('cardPitch');
+  if(M==='choir'){ cp.style.display='none'; return; }
+  cp.style.display='block';
+  const band=$('cpBand'), orb=$('cpOrb');
+  band.style.setProperty('--h', (cfg.tol/100*12*2)+'%');      // 容許範圍：1 個半音＝卡片高度 12%
+  if(tpc===null){ band.style.opacity=.35; $('cpLabel').textContent='👂'; orb.style.opacity=0; return; }
+  band.style.opacity=1; $('cpLabel').textContent=PC_NAME[tpc]+' ★';
+  if(singing && lv>0.05){
+    let d=((69+12*Math.log2(freq/440)-(60+tpc))%12+12)%12; if(d>6) d-=12;
+    const a=Math.abs(d*100);
+    orb.style.top=(50-Math.max(-3.8,Math.min(3.8,d))*12)+'%'; orb.style.opacity=1;
+    orb.className='cpOrb '+(a<=cfg.tol?'ok':(a<=cfg.tol+80?'near':'far'));
+    orb.textContent = a<=cfg.tol ? '♪' : (d<0?'⬆':'⬇');
+  } else orb.style.opacity=0;
+}
+function resetCardFx(){
+  $('cardGlow').className='cardGlow'; $('beastbox').classList.remove('quake'); $('mood').classList.remove('big'); $('cpOrb').style.opacity=0;
 }
 /* ---- 音高梯子：目標音在正中間，上下各 5 個半音 ---- */
 const SCALE_PC=[0,2,4,5,7,9,11];
@@ -1476,6 +1527,7 @@ function showResult(ok, secs, stars){
   if(ok){ chime(); setTimeout(()=>burst(),50); }
 }
 function clearFog(){
+  if($('cardGlow')) resetCardFx();
   ['smokeL','smokeR'].forEach(id=>{ const e=$(id); e.style.width='0'; e.style.opacity=0; e.classList.remove('on'); });
   $('fogWarn').style.display='none'; $('fogbar').classList.remove('danger'); $('laneShield').classList.remove('on');
   $('fogMon').style.left='0px'; $('fogfill').style.width='0';

@@ -272,6 +272,18 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .cpOrb.ok{background:radial-gradient(circle,#fff 0 28%,#bbf7d0 48%,#22c55e 70%);box-shadow:0 0 30px 10px #4ade80,0 0 70px 20px #4ade8088}
 .cpOrb.near{background:radial-gradient(circle,#fff 0 28%,#fef08a 48%,#eab308 70%);box-shadow:0 0 24px 6px #facc15}
 .cpOrb.far{background:radial-gradient(circle,#fff 0 28%,#fecaca 48%,#ef4444 70%);box-shadow:0 0 24px 6px #ef4444}
+.energy{height:clamp(38px,5vh,48px);border-radius:26px;box-shadow:0 0 22px rgba(255,154,213,.45)}
+.efill{box-shadow:0 0 18px rgba(124,247,201,.8)}
+.efog{position:absolute;right:0;top:0;bottom:0;width:0;transition:width .2s;pointer-events:none;
+  background:linear-gradient(90deg,rgba(46,16,101,0) 0%,rgba(46,16,101,.85) 30%,#0b0118 100%)}
+.efog .fogMon.mini{position:absolute;left:-10px;top:50%;width:clamp(34px,4.6vh,44px);height:clamp(28px,3.8vh,36px);margin-top:calc(clamp(28px,3.8vh,36px)/-2)}
+.energy.drain{animation:drain .25s ease-in-out infinite alternate}
+@keyframes drain{from{box-shadow:0 0 10px #ef4444}to{box-shadow:0 0 34px 8px #ef4444}}
+.energy.drain .efill{background:linear-gradient(90deg,#f87171,#fca5a5)}
+.timer{font-size:clamp(14px,1.4vw,18px)!important;opacity:.55}
+.legend{display:flex;flex-direction:column;gap:10px;font-size:clamp(20px,2.4vh,28px);font-weight:900}
+.legend div{background:#0005;border-radius:14px;padding:6px 14px}
+.introTips{margin-top:14px;font-size:clamp(16px,1.7vw,21px);font-weight:700;line-height:1.7;background:#0006;border-radius:16px;padding:10px 22px;text-align:left;display:inline-block}
 .count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;pointer-events:none;z-index:8}
 </style>
 </head>
@@ -409,15 +421,9 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
         <div class="mood" id="mood">💧</div>
       </div>
       <div class="msg" id="msg">準備好就開始唱吧！</div>
-      <div class="energy"><div class="efill" id="efill"></div><div class="etext" id="etext">治癒能量 0%</div></div>
-      <div class="fogLane" id="fogbar">
-        <div class="laneTrail" id="fogfill"></div>
-        <div class="laneSteps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="fogMon" id="fogMon"><div class="fe l"></div><div class="fe r"></div><div class="fm"></div></div>
-        <div class="laneShield" id="laneShield">🛡️</div>
-        <div class="laneGoal" id="laneGoal"></div>
-        <div class="laneText" id="laneText">🌫 黑霧還很遠</div>
-      </div>
+      <div class="energy" id="energyBar"><div class="efill" id="efill"></div>
+        <div class="efog" id="efog"><div class="fogMon mini" id="fogMon"><div class="fe l"></div><div class="fe r"></div><div class="fm"></div></div></div>
+        <div class="etext" id="etext">治癒能量 0%</div></div>
       <div class="combo" id="combo"></div>
       <div class="strip" id="strip" style="display:none"><div class="stripIn" id="stripIn"></div></div>
     </div>
@@ -429,10 +435,8 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
         <div class="pverdict" id="pverdict">🎤 唱出聲音來～</div>
         <div class="detected" id="detected" style="display:none">—</div>
       </div>
-      <div class="sidebox">
-        <h3>治療秘訣</h3>
-        <div class="tip" id="tips">✔ 用「剛剛好」的音量唱<br>✔ 聲音拉長、穩穩的<br>✘ 大吼大叫會嚇到神獸<br>✘ 拍手、尖叫沒有能量</div>
-      </div>
+      <div class="legend" id="legend"></div>
+      <div id="tips" style="display:none"></div>
     </div>
   </div>
 </section>
@@ -444,6 +448,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
     <div class="introBeast" id="introBeast"></div>
     <div class="mcard" id="mcard"><div class="micon" id="micon"></div><div class="mtitle" id="mtitle"></div><div class="mdesc" id="mdesc"></div></div>
   </div>
+  <div class="introTips" id="introTips"></div>
   <button class="big" id="goBtn">開始！▶</button>
   <div class="hint">（按 Enter 也可以開始）</div>
 </div>
@@ -471,7 +476,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 <div class="fog" id="fog"></div>
 <div class="smoke left" id="smokeL"></div><div class="smoke right" id="smokeR"></div>
 <div class="toast" id="toast"></div>
-<div class="fogWarn" id="fogWarn">⚠️ 黑霧快追上了！快唱！</div>
+
 <div class="loudAlert" id="loudAlert">😱 太大聲了！小聲一點～</div>
 <div class="overlay" id="pauseOv">
   <div class="beast" id="pauseBeast" style="height:min(36vh,50vw);animation:snooze 2.4s ease-in-out infinite"></div>
@@ -873,7 +878,7 @@ const $ = id=>document.getElementById(id);
 let lineup=[], idx=0, energy=0, running=false, tStart=0, tBeast=0, results=[];
 let streak=0, loudTime=0, spaceDown=false, target=null, targetGain=0, lastOrb=0, smoothLv=0;
 let rounds=[], R=null, M='choir', mission=null, fog=0, fogTime=30, stage=0, combo=0, nextPerfect=1.5, playT=0, lastNote=0, lastHit=0;
-let curZQ=Z_QUIET, curZL=Z_LOUD, bossAtk=0, bossWarn=false;
+let curZQ=Z_QUIET, curZL=Z_LOUD, bossAtk=0, bossWarn=false, drainShown=false;
 const TEAMS=[{n:'鑽石隊',e:'💎',c:'#e0f2fe'},{n:'粉鑽隊',e:'🩷',c:'#fbcfe8'},{n:'黃鑽隊',e:'💛',c:'#fde68a'},
              {n:'綠寶石隊',e:'💚',c:'#bbf7d0'},{n:'藍寶石隊',e:'💙',c:'#bfdbfe'},{n:'紫寶石隊',e:'💜',c:'#e9d5ff'}];
 const MISSIONS=[
@@ -920,7 +925,7 @@ function startGame(){
   if(!running){running=true; last=performance.now(); requestAnimationFrame(loop);}
 }
 function setTips(){
-  const loudTip = mission && mission.id==='p' ? '✘ 太大聲會吵醒神獸' : '✘ 大吼大叫會嚇到神獸';
+  const loudTip = mission && mission.id==='p' ? '✘ 太大聲會吵醒神獸' : '✘ 大吼大叫，能量會倒退';
   $('tips').innerHTML = R.boss
     ? '⚔️ 全班一起唱，魔王會變弱<br>🛡️ 魔王反擊時唱準就能擋住<br>🌫 黑霧滿了魔王就逃走<br>'+loudTip
     : M==='song' ? (cfg.pace==='beat'
@@ -948,7 +953,7 @@ function loadRound(){
   $('boss').className='boss'; $('boss').style.scale=''; $('boss').style.filter='';
   $('cname').textContent=b.n; $('story').textContent=b.s;
   $('beast').className='beast';
-  $('msg').textContent='準備好就開始唱吧！'; $('msg').style.color='#fff';
+  $('msg').textContent='用溫柔穩定的聲音治療牠～'; $('msg').style.color='#fff';
   const tb=$('teamBadge');
   if(R.team!==null && R.team!==undefined){ const T=TEAMS[R.team]; tb.style.display=''; tb.textContent=`${T.e} ${T.n}`; tb.style.background=T.c; }
   else if(cfg.teams>0){ tb.style.display=''; tb.textContent='🌈 全班合力'; tb.style.background='#fde68a'; }
@@ -964,10 +969,12 @@ function loadRound(){
   if(M==='song') prepSong();
   if(M==='echo'){ $('stripIn').innerHTML=''; $('target').textContent='👂'; }
   fogTime = calcFogTime();
-  $('fogbar').style.display = cfg.fog?'':'none';
+  $('efog').style.display = cfg.fog?'':'none'; $('energyBar').classList.remove('drain'); drainShown=false;
   $('fog').classList.remove('on'); clearFog(); resetCardFx(); $('cardPitch').style.display = M==='choir'?'none':'block';
-  $('laneGoal').innerHTML = R.boss ? '<div class="tree">🌳</div>' : beastImg(R.beast);
+
   setTips(); renderTop(); render();
+  $('introTips').innerHTML='<b style="color:#ffd36b">💡 治療秘訣</b><br>'+$('tips').innerHTML;
+  $('legend').innerHTML = '<div>🟢 剛剛好</div><div>🔴 太大聲</div>' + (M!=='choir' ? '<div>✨ 光球停在線上</div>' : '');
   showIntro();
 }
 function songSecs(){ return cfg.pace==='beat' ? S.totalBeats*S.beatSec + 4*S.beatSec : S.notes.filter(x=>!x.rest).length*1.0; }
@@ -1237,17 +1244,24 @@ function step(dt, now){
   if(state==='good'){ streak+=dt; } else streak=Math.max(0,streak-dt*1.5);
   const mult = 1 + Math.min(streak,4)/8;
   const x2 = (mission && mission.id==='x2' && playT<10) ? 2 : 1;
+  const soft = lv < curZQ+(curZL-curZQ)*0.6;                  // 綠色區偏下＝溫柔音量
   const before=energy;
   if(M==='song') songStep(dt, state);
   else if(M==='echo') echoStep(dt, state);
   else {
     const rate = 100/(R.boss ? cfg.len*2.2 : cfg.len);
     let gain=0;
-    if(state==='good') gain = rate*mult*dt;
+    if(state==='good') gain = rate*mult*dt*(soft?1.2:0.85);     // 溫柔音量加成
     if(state==='off' || state==='quiet') gain = rate*0.4*dt;
     energy = Math.max(0, Math.min(100, energy+gain*x2));
   }
   if(M==='song' && x2>1 && energy>before) energy=Math.min(100,before+(energy-before)*2);
+  // 太大聲超過 0.5 秒：能量快速倒退（比唱準加得還快）
+  const draining = state==='loud' && loudTime>0.5;
+  if(draining){ energy=Math.max(0, energy - 100/(R.boss?cfg.len*2.2:cfg.len)*2.0*dt);
+    if(!drainShown){ drainShown=true; toast('💔 太大聲，能量流失！','#fca5a5'); } }
+  else if(state!=='loud') drainShown=false;
+  $('energyBar').classList.toggle('drain', draining);
   if(cfg.mode==='note' && M==='note' && state==='good'){ targetGain+=energy-before; if(targetGain>=34 && energy<100){ newTarget(); hintNote(2.5); } }   // 每段變身換一個音
 
   // ---- 黑霧（一律計算，用來給星星；有開「黑霧倒數」才會顯示與失敗）----
@@ -1277,14 +1291,13 @@ function step(dt, now){
 
   // ---- 訊息 ----
   const msgs={
-    good:[R.boss?'打中魔王了！繼續唱！💥':(M!=='choir'?'唱準了！能量湧進來了 ✨':'好好聽！神獸感覺好多了 ✨'),'#7cf7c9'],
-    loud:[mission.id==='p'?'太大聲了！神獸快被吵醒了 😪':'太大聲了！神獸被嚇到了 😣','#f87171'],
+    good:[R.boss?'打中魔王了！繼續唱！💥':(M!=='choir'?'唱準了！好溫柔 ✨':'好溫柔！神獸感覺好多了 ✨'),'#7cf7c9'],
+    loud:[loudTime>0.5?'太大聲！能量在倒退 💔 輕輕唱～':(mission.id==='p'?'太大聲了！神獸快被吵醒了 😪':'太大聲了！神獸被嚇到了 😣'),'#f87171'],
     quiet:[mission.id==='p'?'好溫柔～再穩一點點 🌙':'再大聲一點點，神獸快聽到了…','#facc15'],
     off:[cents!==null?(cents<0?'再高一點點 ⬆':'再低一點點 ⬇'):'','#facc15'],
-    idle:[energy>0?'繼續唱，不要停～':'準備好就開始唱吧！','#fff']
+    idle:['用溫柔穩定的聲音治療牠～','#fff']
   };
   msg.textContent=msgs[state][0]; msg.style.color=msgs[state][1];
-  if(cfg.fog && fog>0.75 && state!=='good'){ msg.textContent='🌫 黑霧快來了！快唱！'; msg.style.color='#c4b5fd'; }
   mood.textContent = state==='loud'?'😱':(state==='good'?'🥰':(stage>=2?'🙂':(stage>=1?'😌':'💧')));
   if(M==='song'){
     if(S.phase==='count') { msg.textContent='聽滴答聲，準備開始…'; msg.style.color='#ffd36b'; }
@@ -1293,28 +1306,18 @@ function step(dt, now){
   $('combo').textContent = x2>1 ? `⚡ 雙倍能量！還有 ${Math.ceil(10-playT)} 秒`
     : M==='song' ? (cfg.pace==='beat' ? `第 ${S.pass} 次演唱` : `第 ${Math.min(S.ni+1,S.notes.length)} / ${S.notes.length} 個音`)
     : M==='echo' ? (E.seq.length ? `回音 ${Math.min(E.i+1,3)} / 3` : '')
-    : (combo>0 ? `🔥 Perfect 連擊 ×${combo}` : '');
+    : (state==='good'&&soft ? (combo>0?`🌙 溫柔加成　🔥 Perfect ×${combo}`:'🌙 溫柔加成') : (combo>0 ? `🔥 Perfect 連擊 ×${combo}` : ''));
 
   // ---- 音高梯子 ----
   if(M!=='choir') updateLadder(tpc,singing,lv,freq,state,detName);
 
-  // ---- 黑霧畫面：黑霧怪追神獸＋兩側黑煙 ----
+  // ---- 黑霧：在同一條能量條裡，從右端慢慢滲進來；跟能量相碰就被吞沒 ----
   if(cfg.fog){
-    const lane=$('fogbar'), W=lane.clientWidth, mon=$('fogMon'), mw=mon.offsetWidth, gw=$('laneGoal').offsetWidth;
-    const x=fog*(W-mw-gw+10);
-    mon.style.left=x+'px'; $('fogfill').style.width=(x+mw*0.6)+'px';
-    const blocked = state==='good';
-    mon.classList.toggle('blocked', blocked);
-    const sh=$('laneShield'); sh.classList.toggle('on', blocked); sh.style.left=(x+mw+4)+'px';
-    const danger=fog>0.75;
-    lane.classList.toggle('danger', danger);
-    $('laneGoal').classList.toggle('scared', fog>0.6);
-    $('laneText').textContent = blocked ? '🛡️ 歌聲擋住黑霧了！' : (danger ? '⚠️ 黑霧快追上了！' : fog>0.4 ? '🌫 黑霧越來越近了…' : '🌫 黑霧還很遠');
-    $('laneText').style.color = blocked ? '#7dd3fc' : '';
-    $('fogWarn').style.display = (danger && !blocked) ? 'block' : 'none';
-    const sw=(fog*34)+'vw', so=Math.min(1,fog*1.4);
+    $('efog').style.width=((R.boss?energy:100-energy)*fog)+'%';   // 魔王關：空的部分＝已打掉的血
+    $('fogMon').classList.toggle('blocked', state==='good');
+    const sw=(fog*26)+'vw', so=Math.min(.8,fog*1.1);
     ['smokeL','smokeR'].forEach(id=>{ const e=$(id); e.style.width=sw; e.style.opacity=so; e.classList.toggle('on',fog>0.02); });
-    if(!R.boss && fog>0.6 && state!=='good') $('mood').textContent='😨';
+    if(!R.boss && fog>0.7 && state!=='good' && state!=='loud') $('mood').textContent='😨';
   }
 
   $('timer').textContent = `⏱ ${((now-tBeast)/1000).toFixed(1)} 秒`;
@@ -1529,8 +1532,7 @@ function showResult(ok, secs, stars){
 function clearFog(){
   if($('cardGlow')) resetCardFx();
   ['smokeL','smokeR'].forEach(id=>{ const e=$(id); e.style.width='0'; e.style.opacity=0; e.classList.remove('on'); });
-  $('fogWarn').style.display='none'; $('fogbar').classList.remove('danger'); $('laneShield').classList.remove('on');
-  $('fogMon').style.left='0px'; $('fogfill').style.width='0';
+  $('efog').style.width='0'; $('energyBar').classList.remove('drain');
 }
 function healed(now){
   const secs=(now-tBeast)/1000;

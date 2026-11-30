@@ -60,6 +60,22 @@ body:not(:has(#setup.show)) #bgScene{display:none}
 @keyframes bgSway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.6deg) translateY(-2px)}}
 @keyframes bgWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){#bgScene img{animation:none}}
+/* ===== 首頁開場動畫 ===== */
+
+body.opening #bgScene{animation:openBg .6s ease-out both}
+body.opening #bgScene img:not(.popped){filter:brightness(0) invert(1) blur(2px) drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #d9c8ff);opacity:.9}
+body.opening #setup>h1:not(.landed){opacity:0;translate:0 -60vh}
+body.opening #setup>.sub:not(.landed),body.opening #setup>.panel:not(.landed),body.opening #setup>.pageBack:not(.landed){opacity:0;translate:0 50px}
+#setup>h1{transition:translate .7s cubic-bezier(.3,1.5,.55,1),opacity .3s}
+#setup>.sub,#setup>.panel,#setup>.pageBack{transition:translate .6s cubic-bezier(.2,1.2,.4,1),opacity .5s}
+@keyframes openBg{from{opacity:.35;filter:brightness(1.5) saturate(.4)}to{opacity:1;filter:none}}
+.popStar{position:fixed;z-index:3;pointer-events:none;width:0;height:0}
+.popStar i{position:absolute;left:0;top:0;font-style:normal;font-size:22px;color:#fff6a8;text-shadow:0 0 10px #ffe36a,0 0 20px #fff;
+  animation:popStar .8s ease-out forwards}
+@keyframes popStar{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(160deg);opacity:0}}
+#skipIntro{position:fixed;right:18px;bottom:14px;z-index:5;color:#fff;font-size:15px;opacity:.75;background:rgba(30,20,80,.45);padding:5px 14px;border-radius:999px;pointer-events:none}
+body:not(.opening) #skipIntro{display:none}
+
 #setup h1{text-shadow:none;filter:drop-shadow(0 3px 0 #3b2f7a) drop-shadow(0 0 18px rgba(255,255,255,.7))}
 #setup .sub{background:rgba(30,20,80,.55);padding:6px 20px;border-radius:999px;backdrop-filter:blur(4px);opacity:1}
 #setup .panel{background:rgba(28,20,78,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.35);box-shadow:0 10px 40px rgba(20,10,60,.45)}
@@ -403,7 +419,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 @media (max-height:820px){ #setup h1{font-size:clamp(28px,5vh,48px)} #setup .sub{margin:.3em 0 .8em} #setup .row{margin:6px 0} #setup .panel{padding:14px 24px} }
 </style>
 </head>
-<body>
+<body><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
 <div class="stars"></div>
 
 <!-- ========== SETUP ========== -->
@@ -1895,6 +1911,42 @@ addEventListener('keyup',e=>{ if(e.code==='Space') spaceDown=false; });
 setSens(floorToSens(calFloor));
 setDemoVol(demoVol);
 running=true; last=performance.now(); requestAnimationFrame(loop);
+</script>
+<div id="skipIntro">點一下畫面跳過 ▶</div>
+<script>
+(function(){
+  let seen=false; try{seen=sessionStorage.getItem('openSeen')==='1'}catch(e){}
+  if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try{sessionStorage.setItem('openSeen','1')}catch(e){}
+  const B=document.body, timers=[], at=(ms,f)=>timers.push(setTimeout(f,ms));
+  B.classList.add('opening');
+  const imgs=[...document.querySelectorAll('#bgScene img')];
+  const order=['owl','cat','deer','penguin','whitefox','orangefox','unicorn','dragon'];
+  imgs.sort((a,b)=>order.indexOf(a.className)-order.indexOf(b.className));
+  function sparkle(el){
+    const r=el.getBoundingClientRect(), w=document.createElement('div'); w.className='popStar';
+    w.style.left=(r.left+r.width/2)+'px'; w.style.top=(r.top+r.height*0.45)+'px';
+    for(let k=0;k<7;k++){const i=document.createElement('i'); i.textContent=k%2?'✦':'★';
+      const a=k/7*6.283+Math.random()*.5, d=r.width*0.45+Math.random()*25;
+      i.style.setProperty('--dx',Math.cos(a)*d+'px'); i.style.setProperty('--dy',Math.sin(a)*d+'px');
+      i.style.animationDelay=(Math.random()*.08)+'s'; w.appendChild(i);}
+    document.body.appendChild(w); setTimeout(()=>w.remove(),1000);
+  }
+  imgs.forEach((im,i)=>at(600+i*230,()=>{im.classList.add('popped');sparkle(im);try{im.animate([{scale:'1'},{scale:'1.15'},{scale:'.97'},{scale:'1'}],{duration:600,easing:'ease-out'})}catch(e){}}));
+  const t0=600+imgs.length*230+150;
+  at(t0,()=>document.querySelector('#setup>h1').classList.add('landed'));
+  at(t0+450,()=>document.querySelectorAll('#setup>.sub,#setup>.pageBack').forEach(e=>e.classList.add('landed')));
+  at(t0+650,()=>document.querySelector('#setup>.panel').classList.add('landed'));
+  at(t0+1400,finish);
+  function finish(){
+    timers.forEach(clearTimeout);
+    document.querySelectorAll('#bgScene img,#setup>h1,#setup>.sub,#setup>.panel,#setup>.pageBack').forEach(e=>e.classList.remove('popped','landed'));
+    B.classList.remove('opening');
+    removeEventListener('pointerdown',skip,true); removeEventListener('keydown',skip,true);
+  }
+  function skip(e){ e.stopPropagation(); e.preventDefault(); finish(); }
+  addEventListener('pointerdown',skip,true); addEventListener('keydown',skip,true);
+})();
 </script>
 </body>
 </html>

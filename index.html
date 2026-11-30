@@ -239,6 +239,19 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .brow .nm{flex:1;text-align:left} .brow .sub{font-size:.6em;opacity:.8;font-weight:700}
 .parade{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .parade img{height:min(9vh,11vw);animation:bounce .9s ease-in-out infinite}
+.meterwrap,#noteBox{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.tutFocus{position:relative;z-index:20}
+.sidebox.tutFocus{background:#1e1b4b;border-color:#ffd36b}
+.tutDim{position:fixed;inset:0;background:rgba(8,5,30,.8);z-index:15;opacity:0;pointer-events:none;transition:opacity .5s}
+.tutDim.show{opacity:1;pointer-events:auto}
+.tutBox{position:fixed;left:50%;top:50%;transform:translate(0,-50%);width:min(680px,44vw);z-index:21;opacity:0;pointer-events:none;visibility:hidden;
+  background:linear-gradient(160deg,#2e1065ee,#4c1d95ee);border:3px solid #ffd36b;border-radius:24px;padding:24px 30px;box-shadow:0 12px 50px #000a}
+.tutBox.in{opacity:1;pointer-events:auto;visibility:visible;animation:tutIn .5s ease-out}
+@keyframes tutIn{from{opacity:0;transform:translate(30px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+.tutTitle{font-size:clamp(28px,3.2vw,44px);font-weight:900;color:#ffd36b;margin-bottom:10px}
+.tutLines{font-size:clamp(18px,1.9vw,26px);font-weight:700;line-height:1.75}
+.tutLines b{color:#7cf7c9}
+.tutBox .big{margin-top:16px}
 .count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;pointer-events:none;z-index:8}
 </style>
 </head>
@@ -294,6 +307,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
       <button class="tog on" data-tog="fog">🌫 黑霧倒數<small>太慢會被黑霧吞沒</small></button>
       <button class="tog on" data-tog="missions">🃏 任務卡<small>每隻隨機任務</small></button>
       <button class="tog on" data-tog="boss">👹 魔王關<small>最後全班合力</small></button>
+      <button class="tog on" data-tog="tutorial">🧭 開場介紹<small>先認識音量條、音高梯子</small></button>
     </div>
     <div class="row notTeam"><div class="label">神獸數量</div>
       <button class="opt" data-count="3">3 隻</button>
@@ -345,6 +359,8 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
          <button class="smallbtn" id="calBtn">🎚 校正音量</button>
          <button class="smallbtn" id="backBtn">⚙ 設定</button></div>
   </div>
+  <div class="tutDim" id="tutDim"></div>
+  <div class="tutBox" id="tutBox"><div class="tutTitle" id="tutTitle"></div><div class="tutLines" id="tutLines"></div><button class="big ghost" id="tutListen" style="display:none">🔊 聽目標音</button><button class="big" id="tutNext">下一步 ▶</button><div class="hint">（按 Enter 也可以）</div></div>
   <div class="stage">
     <div class="meterwrap">
       <div class="vface" id="vface">🤫</div>
@@ -564,7 +580,7 @@ const RANGES = {3:[0,3], 5:[0,5], 7:[0,7], hi:[7,10], wide:[0,10]};
 const PC_NAME = {0:'Do',1:'#Do',2:'Re',3:'#Re',4:'Mi',5:'Fa',6:'#Fa',7:'Sol',8:'#Sol',9:'La',10:'#La',11:'Si'};
 
 /* ===================== 設定 ===================== */
-const cfg = {teams:0, per:1, fog:true, missions:true, boss:true, mode:'choir', len:12, count:5, range:3, sens:10, tol:90, pace:'wait', speed:0.75, song:null, timbre:'voice'};
+const cfg = {teams:0, per:1, fog:true, missions:true, boss:true, tutorial:true, mode:'choir', len:12, count:5, range:3, sens:10, tol:90, pace:'wait', speed:0.75, song:null, timbre:'voice'};
 try{ cfg.timbre=localStorage.getItem('heal_timbre')||'voice'; }catch(e){}
 function refreshSetup(){
   try{ localStorage.setItem('heal_timbre',cfg.timbre); }catch(e){}
@@ -872,7 +888,7 @@ function startGame(){
   } else pool.slice(0,cfg.count).forEach(b=>rounds.push({beast:b, team:null}));
   if(cfg.boss) rounds.push({beast:BOSS, team:null, boss:true});
   lineup=rounds.map(r=>r.beast);
-  idx=0; results=[]; mission=null;
+  idx=0; results=[]; mission=null; tutDone=false; resetTut();
   $('demoBtn').style.display = cfg.mode==='song'?'inline-block':'none';
   $('songSel2').style.display = cfg.mode==='song'?'inline-block':'none';
   $('songSel2').value = cfg.song;
@@ -951,10 +967,70 @@ function showIntro(){
   $('mcard').style.animation='none'; void $('mcard').offsetWidth; $('mcard').style.animation='';
   $('introOv').classList.add('show');
 }
+/* ---- 開場介紹：音量條、音高梯子先到中間，再回到兩旁 ---- */
+let TUT=false, tutDone=false, tutPc=0, tutStep=0, tutSteps=[];
+function startTutorial(){
+  TUT=true; tutStep=0;
+  const first = M==='song' ? S.notes.find(x=>!x.rest) : null;
+  tutPc = M==='note'&&target ? target.pc : (first ? notePc(first.n) : 0);
+  const name = M==='note'&&target ? `${target.hi?'高音 ':''}${target.n}` : (first ? NM(first.n) : 'Do');
+  if(M==='echo') $('target').textContent='Do';
+  if(M==='song' && first) $('target').textContent=NM(first.n);
+  tutSteps=[{el:document.querySelector('.meterwrap'), title:'🔊 這是「音量條」', lines:[
+    '唱歌的時候，綠色柱子會跟著聲音上上下下',
+    '😊 停在中間「剛剛好」→ 神獸最喜歡',
+    mission.id==='p' ? '🌙 這次是輕聲任務：綠色區在下面，要小小聲唱' : mission.id==='f' ? '💪 這次是宏亮任務：綠色區在上面，要唱飽滿一點' : '😱 衝到上面紅色「太大聲」→ 神獸會被嚇到',
+    '🤫 在最下面「太小聲」→ 神獸聽不到',
+    '<b>現在大家一起唱「啊～」試試看！</b>']}];
+  if(M!=='choir') tutSteps.push({el:$('noteBox'), title:'🎯 這是「音高梯子」', listen:true, lines:[
+    `★ 金色那一格是要唱的音（現在是「${name}」）`,
+    '🎤 你們的聲音會變成一顆球',
+    '😊 球跑進金色格子 → 唱準了！',
+    '⬆ 球在金色下面 → 唱高一點',
+    '⬇ 球在金色上面 → 唱低一點',
+    '<b>先按「🔊 聽目標音」，再一起唱唱看！</b>']});
+  $('tutDim').classList.add('show');
+  $('msg').textContent='👋 先來認識一下…'; $('msg').style.color='#fff';
+  showTutStep();
+}
+function placeCenter(el, on){
+  if(!on){ el.style.transform=''; setTimeout(()=>{ if(!el.style.transform) el.classList.remove('tutFocus'); },850); return; }
+  el.classList.add('tutFocus');
+  const prev=el.style.transition; el.style.transition='none'; el.style.transform=''; const r=el.getBoundingClientRect(); void el.offsetWidth; el.style.transition=prev;
+  const sc=Math.min(1.25, innerHeight*0.82/r.height);
+  el.style.transform=`translate(${innerWidth*0.3-(r.left+r.width/2)}px,${innerHeight*0.5-(r.top+r.height/2)}px) scale(${sc})`;
+}
+function showTutStep(){
+  tutSteps.forEach((st,i)=>placeCenter(st.el, i===tutStep));
+  const st=tutSteps[tutStep];
+  $('tutTitle').textContent=st.title; $('tutLines').innerHTML=st.lines.map(l=>`<div>${l}</div>`).join('');
+  $('tutNext').textContent = tutStep<tutSteps.length-1 ? '下一步 ▶' : '開始治療！✨';
+  $('tutListen').style.display = st.listen ? 'inline-block' : 'none';
+  $('tutBox').classList.remove('in'); void $('tutBox').offsetWidth; $('tutBox').classList.add('in');
+}
+function tutNext(){
+  if(!TUT || !$('tutBox').classList.contains('in')) return;
+  tutStep++;
+  if(tutStep<tutSteps.length){ showTutStep(); return; }
+  tutSteps.forEach(st=>placeCenter(st.el,false));
+  $('tutDim').classList.remove('show'); $('tutBox').classList.remove('in');
+  tutDone=true;
+  setTimeout(()=>{ TUT=false; reallyBegin(); }, 850);
+}
+function resetTut(){
+  TUT=false; $('tutDim').classList.remove('show'); $('tutBox').classList.remove('in');
+  [document.querySelector('.meterwrap'),$('noteBox')].forEach(el=>{ el.style.transform=''; el.classList.remove('tutFocus'); });
+}
+$('tutNext').onclick=tutNext;
+$('tutListen').onclick=()=>{ if(M==='note'&&target) playNote(SOLFA.indexOf(target),null,2.4); else { const f=M==='song'?S.notes.find(x=>!x.rest):null; playNote(f?f.n:0,null,2.4); } };
 function beginRound(){
   if(!$('introOv').classList.contains('show')) return;
   $('introOv').classList.remove('show');
   ensureAC();
+  if(cfg.tutorial && idx===0 && !tutDone){ startTutorial(); return; }
+  reallyBegin();
+}
+function reallyBegin(){
   tBeast=performance.now(); playT=0; last=performance.now();
   if(M==='echo') startEcho();
   if(M==='song') restartSong();
@@ -1085,7 +1161,7 @@ function step(dt, now){
   // ---- 現在要唱的音（tpc＝音名類別；null＝這時候不用唱；choir 模式不看音高）----
   let tpc=null;
   if(M==='song'){
-    if(S.phase==='count'){
+    if(S.phase==='count' && !TUT){
       S.countT+=dt; const beat=Math.floor(S.countT/S.beatSec);
       if(beat!==S.lastTick && beat<4){ S.lastTick=beat; click(beat===0); showCount(4-beat); }
       if(S.countT>=4*S.beatSec){ S.phase='play'; S.t=0; showCount(0); markStrip(); }
@@ -1094,6 +1170,7 @@ function step(dt, now){
     if(S.phase==='play' && nt && !nt.rest) tpc=notePc(nt.n);
   } else if(M==='note') tpc = target ? target.pc : null;
   else if(M==='echo') tpc = (E.seq.length && E.i<E.seq.length) ? E.seq[E.i].pc : null;
+  if(TUT && M!=='choir' && tpc===null) tpc=tutPc;
   if(spaceDown){ level=Math.max(level,(curZQ+curZL)/2); clarity=1; if(freq<=0) freq=261.63;
     if(tpc!==null) freq=261.63*Math.pow(2,tpc/12)*(1+(Math.random()-.5)*.01); }
   smoothLv += (level-smoothLv)*0.35;
@@ -1123,6 +1200,7 @@ function step(dt, now){
     }
   } else if(state!=='loud' && lv>0.03 && lv<=curZQ && singing){ state='quiet'; }
   document.body.classList.toggle('tooLoud', loudTime>0.3);
+  if(TUT){ if(M!=='choir') updateLadder(tpc,singing,lv,freq,state,detName); return; }   // 開場介紹：只讓大家試唱看畫面
 
   if(state==='good'){ streak+=dt; } else streak=Math.max(0,streak-dt*1.5);
   const mult = 1 + Math.min(streak,4)/8;
@@ -1186,27 +1264,7 @@ function step(dt, now){
     : (combo>0 ? `🔥 Perfect 連擊 ×${combo}` : '');
 
   // ---- 音高梯子 ----
-  if(M!=='choir'){
-    $('detected').textContent = singing && lv>0.05 ? detName : '—';
-    drawLadder(tpc);
-    const ball=$('ball'), pv=$('pverdict');
-    if(tpc===null){ ball.style.opacity=.25; ball.className='ball';
-      pv.textContent = M==='song'&&S.phase==='count' ? '準備…' : (M==='echo' ? '👂 先聽…' : '休息～'); pv.style.color='#9be7ff'; }
-    else if(singing && lv>0.05){
-      const midi=69+12*Math.log2(freq/440); let d=((midi-(60+tpc))%12+12)%12; if(d>6)d-=12;
-      const cc=d*100, a=Math.abs(cc);
-      ball.style.top = ladderY(Math.max(-5.6,Math.min(5.6,d)))+'%'; ball.style.opacity=1;
-      ball.className = 'ball ' + (a<=cfg.tol ? 'ok' : (a<=cfg.tol+80 ? 'near' : 'far'));
-      ball.textContent = a<=cfg.tol ? '😊' : '🎤';
-      if(state==='loud'){ pv.textContent='😱 太大聲了'; pv.style.color='#fca5a5'; }
-      else if(a<=cfg.tol){ pv.textContent='✔ 唱準了！'; pv.style.color='#4ade80'; }
-      else if(cc<0){ pv.textContent='⬆ 再高一點'; pv.style.color='#facc15'; }
-      else { pv.textContent='⬇ 再低一點'; pv.style.color='#facc15'; }
-    } else {
-      ball.style.opacity=.25; ball.className='ball'; ball.textContent='🎤';
-      pv.textContent='🎤 唱出聲音來～'; pv.style.color='#fff';
-    }
-  }
+  if(M!=='choir') updateLadder(tpc,singing,lv,freq,state,detName);
 
   // ---- 黑霧畫面：黑霧怪追神獸＋兩側黑煙 ----
   if(cfg.fog){
@@ -1276,6 +1334,27 @@ function showCount(n){
   if(!n){ c.style.display='none'; return; }
   c.textContent=n; c.style.display='flex';
   c.animate([{transform:'scale(1.5)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:250});
+}
+function updateLadder(tpc,singing,lv,freq,state,detName){
+    $('detected').textContent = singing && lv>0.05 ? detName : '—';
+    drawLadder(tpc);
+    const ball=$('ball'), pv=$('pverdict');
+    if(tpc===null){ ball.style.opacity=.25; ball.className='ball';
+      pv.textContent = M==='song'&&S.phase==='count' ? '準備…' : (M==='echo' ? '👂 先聽…' : '休息～'); pv.style.color='#9be7ff'; }
+    else if(singing && lv>0.05){
+      const midi=69+12*Math.log2(freq/440); let d=((midi-(60+tpc))%12+12)%12; if(d>6)d-=12;
+      const cc=d*100, a=Math.abs(cc);
+      ball.style.top = ladderY(Math.max(-5.6,Math.min(5.6,d)))+'%'; ball.style.opacity=1;
+      ball.className = 'ball ' + (a<=cfg.tol ? 'ok' : (a<=cfg.tol+80 ? 'near' : 'far'));
+      ball.textContent = a<=cfg.tol ? '😊' : '🎤';
+      if(state==='loud'){ pv.textContent='😱 太大聲了'; pv.style.color='#fca5a5'; }
+      else if(a<=cfg.tol){ pv.textContent='✔ 唱準了！'; pv.style.color='#4ade80'; }
+      else if(cc<0){ pv.textContent='⬆ 再高一點'; pv.style.color='#facc15'; }
+      else { pv.textContent='⬇ 再低一點'; pv.style.color='#facc15'; }
+    } else {
+      ball.style.opacity=.25; ball.className='ball'; ball.textContent='🎤';
+      pv.textContent='🎤 唱出聲音來～'; pv.style.color='#fff';
+    }
 }
 /* ---- 音高梯子：目標音在正中間，上下各 5 個半音 ---- */
 const SCALE_PC=[0,2,4,5,7,9,11];
@@ -1448,7 +1527,7 @@ $('againBtn').onclick=()=>{$('endOv').classList.remove('show'); startGame();};
 /* ---- 暫停 ---- */
 let paused=false, pauseAt=0;
 function pauseGame(){
-  if(paused || !$('game').classList.contains('show') || $('introOv').classList.contains('show') || $('healOv').classList.contains('show') || $('endOv').classList.contains('show') || cal.on) return;
+  if(paused || TUT || !$('game').classList.contains('show') || $('introOv').classList.contains('show') || $('healOv').classList.contains('show') || $('endOv').classList.contains('show') || cal.on) return;
   paused=true; pauseAt=performance.now(); stopDemo(); showCount(0);
   $('pauseBeast').innerHTML = R.boss ? BOSS_HTML : beastImg(R.beast);
   $('pauseBeast').style.filter=$('beast').style.filter;
@@ -1469,7 +1548,7 @@ function resumeGame(){
 $('pauseBtn').onclick=pauseGame;
 $('timbreBtn').onclick=()=>{ cfg.timbre={voice:'piano',piano:'both',both:'voice'}[cfg.timbre]; refreshSetup(); if(cfg.timbre!=='piano') loadVoices(); playCurrent(); };
 $('resumeBtn').onclick=resumeGame;
-$('backBtn').onclick=()=>{ $('fog').classList.remove('on'); clearFog(); paused=false; $('pauseOv').classList.remove('show'); stopDemo(); showCount(0); show('setup'); };
+$('backBtn').onclick=()=>{ $('fog').classList.remove('on'); clearFog(); resetTut(); paused=false; $('pauseOv').classList.remove('show'); stopDemo(); showCount(0); show('setup'); };
 function playCurrent(){
   if(M==='song'){ const nt=S.notes[S.ni]; if(nt&&!nt.rest) playNote(nt.n,null,1.2); }
   else if(M==='echo'){ const t=E.seq[E.i]; if(t) playNote(SOLFA.indexOf(t),null,1.2); }
@@ -1484,10 +1563,11 @@ addEventListener('resize',()=>{ if(cfg.mode==='song') markStrip(); });
 addEventListener('keydown',e=>{
   if(e.code==='Space'){ spaceDown=true; e.preventDefault(); }
   if(!$('game').classList.contains('show')) return;
-  if(e.key==='n'||e.key==='N'){ if(!$('healOv').classList.contains('show')&&!$('endOv').classList.contains('show')&&!$('introOv').classList.contains('show')){ energy=100; } }
+  if(e.key==='n'||e.key==='N'){ if(!$('healOv').classList.contains('show')&&!$('endOv').classList.contains('show')&&!$('introOv').classList.contains('show')&&!TUT){ energy=100; } }
   if(e.key==='p'||e.key==='P'){ if(M!=='choir') playCurrent(); }
+  if(e.key==='Enter' && TUT){ e.preventDefault(); tutNext(); return; }
   if(e.key==='Enter'){ e.preventDefault(); if($('introOv').classList.contains('show')) beginRound(); else if($('healOv').classList.contains('show')) $('nextBtn').click(); else paused?resumeGame():pauseGame(); }
-  if(e.key==='Escape'){ stopDemo(); showCount(0); paused=false; $('pauseOv').classList.remove('show');$('healOv').classList.remove('show'); $('endOv').classList.remove('show'); $('introOv').classList.remove('show'); $('fog').classList.remove('on'); clearFog(); show('setup'); }
+  if(e.key==='Escape'){ stopDemo(); showCount(0); paused=false; $('pauseOv').classList.remove('show');$('healOv').classList.remove('show'); $('endOv').classList.remove('show'); $('introOv').classList.remove('show'); $('fog').classList.remove('on'); clearFog(); resetTut(); show('setup'); }
 });
 addEventListener('keyup',e=>{ if(e.code==='Space') spaceDown=false; });
 setSens(floorToSens(calFloor));

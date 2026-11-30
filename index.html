@@ -92,7 +92,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;height:100%}
 .cname{font-size:clamp(26px,3.4vw,44px);font-weight:900}
 .story{font-size:clamp(15px,1.7vw,21px);opacity:.85;margin:.3em 0 1em;text-align:center;max-width:640px}
-.beastbox{position:relative;height:min(46vh,62vw);aspect-ratio:300/488;display:flex;align-items:center;justify-content:center}
+.beastbox{position:relative;height:min(42vh,58vw);aspect-ratio:300/488;display:flex;align-items:center;justify-content:center}
 .aura{position:absolute;inset:-6%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,220,120,.55) 0%,rgba(255,150,200,.25) 40%,transparent 70%);opacity:0;transition:opacity .3s}
 .beast{height:100%;line-height:1;transition:filter .3s;user-select:none}
@@ -162,10 +162,38 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .fog{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;
   background:radial-gradient(ellipse at 50% 50%, transparent calc(var(--r,70%) - 1%), rgba(30,8,55,.55) calc(var(--r,70%) + 8%), rgba(12,2,25,.95) calc(var(--r,70%) + 30%))}
 .fog.on{opacity:1}
-.fogbar{width:min(760px,90%);height:18px;border-radius:12px;background:#0007;border:2px solid #6b21a855;overflow:hidden;position:relative;margin-top:6px}
-.fogfill{height:100%;width:0;background:linear-gradient(90deg,#4c1d95,#1e1b4b);transition:width .2s}
-.fogbar .etext{font-size:12px}
-.fogbar.danger{animation:pulse .4s ease-in-out infinite alternate;border-color:#f87171}
+/* 黑霧跑道：黑霧怪從左邊追向右邊的神獸 */
+.fogLane{position:relative;width:min(760px,90%);height:clamp(54px,7vh,70px);margin-top:8px;border-radius:16px;background:linear-gradient(90deg,#1e1b4b99,#312e8155);border:2px solid #a78bfa66;overflow:visible}
+.laneTrail{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:14px 0 0 14px;background:linear-gradient(90deg,#0b0118,#2e1065 70%,#4c1d9500);transition:width .15s}
+.laneSteps{position:absolute;left:8%;right:12%;top:50%;display:flex;justify-content:space-between;pointer-events:none}
+.laneSteps i{width:6px;height:6px;border-radius:50%;background:#ffffff40}
+.fogMon{position:absolute;top:50%;left:0;width:clamp(58px,8vh,76px);height:clamp(48px,6.6vh,62px);margin-top:calc(clamp(48px,6.6vh,62px)/-2);transition:left .15s;
+  border-radius:50% 46% 52% 48%/58% 52% 48% 42%;background:radial-gradient(circle at 40% 35%,#6d28d9,#2e1065 55%,#0b0118);
+  box-shadow:0 0 18px #7c3aed,-14px 0 22px #1e1b4b;animation:blob 1.6s ease-in-out infinite;z-index:2}
+.fogMon .fe{position:absolute;top:34%;width:20%;height:20%;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ef4444 40%,#7f1d1d 85%);box-shadow:0 0 8px #ef4444}
+.fogMon .fe.l{left:24%} .fogMon .fe.r{right:24%}
+.fogMon .fm{position:absolute;left:32%;right:32%;top:64%;height:12%;border-radius:0 0 50% 50%;background:#000;border-top:2px solid #ef4444}
+.fogMon.blocked{animation:blob 1.6s ease-in-out infinite,recoil .35s ease-in-out infinite alternate}
+@keyframes recoil{from{translate:0}to{translate:-8px}}
+.laneShield{position:absolute;top:50%;font-size:clamp(34px,5vh,48px);transform:translate(0,-50%) scale(.3);opacity:0;transition:opacity .15s,transform .15s;filter:drop-shadow(0 0 12px #7dd3fc);z-index:3}
+.laneShield.on{opacity:1;transform:translate(0,-50%) scale(1)}
+.laneGoal{position:absolute;right:-6px;top:50%;transform:translateY(-50%);height:calc(100% + 18px);z-index:2}
+.laneGoal img{height:100%;display:block;filter:drop-shadow(0 0 8px #fde68a)}
+.laneGoal .tree{font-size:clamp(40px,6vh,56px);line-height:1}
+.laneGoal.scared{animation:shiver .25s linear infinite}
+@keyframes shiver{0%,100%{translate:0 0}25%{translate:-4px 0}75%{translate:4px 0}}
+.laneText{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;font-size:clamp(16px,2vh,20px);font-weight:900;white-space:nowrap;text-shadow:0 1px 4px #000}
+.fogLane.danger{border-color:#f87171;box-shadow:0 0 24px #ef444499;animation:pulse .4s ease-in-out infinite alternate}
+.fogLane.danger .laneText{color:#fca5a5;font-size:clamp(20px,2.6vh,26px)}
+/* 兩側黑煙 */
+.screen{z-index:1}
+.smoke{position:fixed;top:-10vh;bottom:-10vh;width:0;pointer-events:none;z-index:0;opacity:0;transition:width .3s,opacity .3s;filter:blur(18px)}
+.smoke.left{left:-8vw;background:radial-gradient(ellipse at 0% 50%,rgba(15,3,32,.95) 0%,rgba(46,16,101,.8) 45%,rgba(76,29,149,0) 75%)}
+.smoke.right{right:-8vw;background:radial-gradient(ellipse at 100% 50%,rgba(15,3,32,.95) 0%,rgba(46,16,101,.8) 45%,rgba(76,29,149,0) 75%)}
+.smoke.on{animation:smokeDrift 3s ease-in-out infinite alternate}
+@keyframes smokeDrift{from{transform:scaleY(1)}to{transform:scaleY(1.06)}}
+.fogWarn{position:fixed;left:50%;top:13vh;transform:translateX(-50%);z-index:9;pointer-events:none;font-size:clamp(26px,3.6vw,48px);font-weight:900;color:#fff;
+  background:#6d28d9;border:3px solid #f87171;padding:8px 30px;border-radius:999px;box-shadow:0 0 30px #7c3aed;display:none;animation:pulse .5s ease-in-out infinite alternate}
 /* stages / perfect */
 .toast{position:fixed;left:50%;top:22%;background:rgba(76,29,149,.85);padding:8px 30px;border-radius:999px;border:3px solid #ffd36b;transform:translate(-50%,-50%) scale(.5);z-index:9;pointer-events:none;opacity:0;
   font-size:clamp(28px,3.8vw,56px);font-weight:900;color:#fff;text-shadow:0 0 14px #ff6fb5;white-space:nowrap}
@@ -344,7 +372,14 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
       </div>
       <div class="msg" id="msg">準備好就開始唱吧！</div>
       <div class="energy"><div class="efill" id="efill"></div><div class="etext" id="etext">治癒能量 0%</div></div>
-      <div class="fogbar" id="fogbar"><div class="fogfill" id="fogfill"></div><div class="etext">🌫 黑霧逼近</div></div>
+      <div class="fogLane" id="fogbar">
+        <div class="laneTrail" id="fogfill"></div>
+        <div class="laneSteps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="fogMon" id="fogMon"><div class="fe l"></div><div class="fe r"></div><div class="fm"></div></div>
+        <div class="laneShield" id="laneShield">🛡️</div>
+        <div class="laneGoal" id="laneGoal"></div>
+        <div class="laneText" id="laneText">🌫 黑霧還很遠</div>
+      </div>
       <div class="combo" id="combo"></div>
       <div class="strip" id="strip" style="display:none"><div class="stripIn" id="stripIn"></div></div>
     </div>
@@ -396,7 +431,9 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 <div class="count" id="count"></div>
 <div class="vignette" id="vignette"></div>
 <div class="fog" id="fog"></div>
+<div class="smoke left" id="smokeL"></div><div class="smoke right" id="smokeR"></div>
 <div class="toast" id="toast"></div>
+<div class="fogWarn" id="fogWarn">⚠️ 黑霧快追上了！快唱！</div>
 <div class="loudAlert" id="loudAlert">😱 太大聲了！小聲一點～</div>
 <div class="overlay" id="pauseOv">
   <div class="beast" id="pauseBeast" style="height:min(36vh,50vw);animation:snooze 2.4s ease-in-out infinite"></div>
@@ -890,7 +927,8 @@ function loadRound(){
   if(M==='echo'){ $('stripIn').innerHTML=''; $('target').textContent='👂'; }
   fogTime = calcFogTime();
   $('fogbar').style.display = cfg.fog?'':'none';
-  $('fog').classList.remove('on');
+  $('fog').classList.remove('on'); clearFog();
+  $('laneGoal').innerHTML = R.boss ? '<div class="tree">🌳</div>' : beastImg(R.beast);
   setTips(); renderTop(); render();
   showIntro();
 }
@@ -1170,12 +1208,23 @@ function step(dt, now){
     }
   }
 
-  // ---- 黑霧畫面 ----
+  // ---- 黑霧畫面：黑霧怪追神獸＋兩側黑煙 ----
   if(cfg.fog){
-    $('fogfill').style.width=(fog*100)+'%';
-    $('fogbar').classList.toggle('danger', fog>0.75);
-    $('fog').classList.toggle('on', fog>0.03);
-    $('fog').style.setProperty('--r', (78-fog*58)+'%');
+    const lane=$('fogbar'), W=lane.clientWidth, mon=$('fogMon'), mw=mon.offsetWidth, gw=$('laneGoal').offsetWidth;
+    const x=fog*(W-mw-gw+10);
+    mon.style.left=x+'px'; $('fogfill').style.width=(x+mw*0.6)+'px';
+    const blocked = state==='good';
+    mon.classList.toggle('blocked', blocked);
+    const sh=$('laneShield'); sh.classList.toggle('on', blocked); sh.style.left=(x+mw+4)+'px';
+    const danger=fog>0.75;
+    lane.classList.toggle('danger', danger);
+    $('laneGoal').classList.toggle('scared', fog>0.6);
+    $('laneText').textContent = blocked ? '🛡️ 歌聲擋住黑霧了！' : (danger ? '⚠️ 黑霧快追上了！' : fog>0.4 ? '🌫 黑霧越來越近了…' : '🌫 黑霧還很遠');
+    $('laneText').style.color = blocked ? '#7dd3fc' : '';
+    $('fogWarn').style.display = (danger && !blocked) ? 'block' : 'none';
+    const sw=(fog*34)+'vw', so=Math.min(1,fog*1.4);
+    ['smokeL','smokeR'].forEach(id=>{ const e=$(id); e.style.width=sw; e.style.opacity=so; e.classList.toggle('on',fog>0.02); });
+    if(!R.boss && fog>0.6 && state!=='good') $('mood').textContent='😨';
   }
 
   $('timer').textContent = `⏱ ${((now-tBeast)/1000).toFixed(1)} 秒`;
@@ -1347,11 +1396,16 @@ function showResult(ok, secs, stars){
   renderTop();
   if(ok){ chime(); setTimeout(()=>burst(),50); }
 }
+function clearFog(){
+  ['smokeL','smokeR'].forEach(id=>{ const e=$(id); e.style.width='0'; e.style.opacity=0; e.classList.remove('on'); });
+  $('fogWarn').style.display='none'; $('fogbar').classList.remove('danger'); $('laneShield').classList.remove('on');
+  $('fogMon').style.left='0px'; $('fogfill').style.width='0';
+}
 function healed(now){
   const secs=(now-tBeast)/1000;
   const stars = fog<0.4 ? 3 : (fog<0.7 ? 2 : 1);
   results.push({r:R, secs, stars, ok:true});
-  document.body.classList.remove('tooLoud'); $('fog').classList.remove('on'); stopDemo(); showCount(0);
+  document.body.classList.remove('tooLoud'); $('fog').classList.remove('on'); clearFog(); stopDemo(); showCount(0);
   if(R.boss){ endGame(true); return; }
   showResult(true, secs, stars);
 }
@@ -1362,7 +1416,7 @@ function failed(now){
   if(R.boss){ endGame(false); return; }
   ensureAC(); [392,330,262].forEach((f,i)=>setTimeout(()=>playTone(f,.4),i*180));
   showResult(false, secs, 0);
-  setTimeout(()=>$('fog').classList.remove('on'),600);
+  setTimeout(()=>{ $('fog').classList.remove('on'); clearFog(); },600);
 }
 function endGame(bossWon){
   const healedBeasts=results.filter(x=>x.ok && !x.r.boss).map(x=>x.r.beast);
@@ -1415,7 +1469,7 @@ function resumeGame(){
 $('pauseBtn').onclick=pauseGame;
 $('timbreBtn').onclick=()=>{ cfg.timbre={voice:'piano',piano:'both',both:'voice'}[cfg.timbre]; refreshSetup(); if(cfg.timbre!=='piano') loadVoices(); playCurrent(); };
 $('resumeBtn').onclick=resumeGame;
-$('backBtn').onclick=()=>{ $('fog').classList.remove('on'); paused=false; $('pauseOv').classList.remove('show'); stopDemo(); showCount(0); show('setup'); };
+$('backBtn').onclick=()=>{ $('fog').classList.remove('on'); clearFog(); paused=false; $('pauseOv').classList.remove('show'); stopDemo(); showCount(0); show('setup'); };
 function playCurrent(){
   if(M==='song'){ const nt=S.notes[S.ni]; if(nt&&!nt.rest) playNote(nt.n,null,1.2); }
   else if(M==='echo'){ const t=E.seq[E.i]; if(t) playNote(SOLFA.indexOf(t),null,1.2); }
@@ -1433,7 +1487,7 @@ addEventListener('keydown',e=>{
   if(e.key==='n'||e.key==='N'){ if(!$('healOv').classList.contains('show')&&!$('endOv').classList.contains('show')&&!$('introOv').classList.contains('show')){ energy=100; } }
   if(e.key==='p'||e.key==='P'){ if(M!=='choir') playCurrent(); }
   if(e.key==='Enter'){ e.preventDefault(); if($('introOv').classList.contains('show')) beginRound(); else if($('healOv').classList.contains('show')) $('nextBtn').click(); else paused?resumeGame():pauseGame(); }
-  if(e.key==='Escape'){ stopDemo(); showCount(0); paused=false; $('pauseOv').classList.remove('show');$('healOv').classList.remove('show'); $('endOv').classList.remove('show'); $('introOv').classList.remove('show'); $('fog').classList.remove('on'); show('setup'); }
+  if(e.key==='Escape'){ stopDemo(); showCount(0); paused=false; $('pauseOv').classList.remove('show');$('healOv').classList.remove('show'); $('endOv').classList.remove('show'); $('introOv').classList.remove('show'); $('fog').classList.remove('on'); clearFog(); show('setup'); }
 });
 addEventListener('keyup',e=>{ if(e.code==='Space') spaceDown=false; });
 setSens(floorToSens(calFloor));

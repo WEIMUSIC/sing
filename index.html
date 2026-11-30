@@ -306,6 +306,10 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .mmT{position:absolute;left:0;right:0;text-align:center;font-size:14px} .mmT.top{top:2px} .mmT.bot{bottom:2px}
 .cpBand span.hide{display:none}
 .tutBox.side{left:auto;right:2vw;width:min(560px,30vw)}
+.orderPick{display:flex;gap:8px;flex-wrap:wrap}
+.oc{position:relative;font:inherit;font-size:18px;font-weight:900;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:#0004;cursor:pointer}
+.oc .num{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;background:#ffd36b;color:#3b0764;font-size:15px;display:flex;align-items:center;justify-content:center}
+.oc.picked{border-color:#ffd36b}
 .count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;pointer-events:none;z-index:8}
 
 /* ===== 說明文字放大（投影在教室後排也看得清楚） ===== */
@@ -407,7 +411,15 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
     <div class="row teamOnly" style="display:none"><div class="label">每隊治療</div>
       <button class="opt on" data-per="1">1 隻</button>
       <button class="opt" data-per="2">2 隻</button>
-      <span class="hint" style="margin:0;font-size:16px;font-weight:700"><span style="color:#f87171">🟥第一組</span>　<span style="color:#fde047">🟨第二組</span>　<span style="color:#4ade80">🟩第三組</span>　<span style="color:#60a5fa">🟦第四組</span>　<span style="color:#c084fc">🟪第五組</span>　<span style="color:#e5e7eb">⬛其他組</span></span>
+    </div>
+    <div class="row teamOnly" style="display:none"><div class="label">上場順序</div>
+      <button class="opt on" data-order="seq">依組別<small>第一組先上</small></button>
+      <button class="opt" data-order="random">隨機抽籤<small>每局重新抽</small></button>
+      <button class="opt" data-order="custom">自訂順序<small>依序點選小組</small></button>
+    </div>
+    <div class="row teamOnly orderRow" id="orderRow" style="display:none"><div class="label"></div>
+      <div id="orderPick" class="orderPick"></div>
+      <button class="opt" id="orderReset" type="button">↺ 重選</button>
     </div>
     <div class="row"><div class="label">挑戰元素</div>
       <button class="tog on" data-tog="fog">🌫 黑霧倒數<small>太慢會被黑霧吞沒</small></button>
@@ -694,8 +706,23 @@ const RANGES = {3:[0,3], 5:[0,5], 7:[0,7], hi:[7,10], wide:[0,10]};
 const PC_NAME = {0:'Do',1:'#Do',2:'Re',3:'#Re',4:'Mi',5:'Fa',6:'#Fa',7:'Sol',8:'#Sol',9:'La',10:'#La',11:'Si'};
 
 /* ===================== 設定 ===================== */
-const cfg = {teams:0, per:1, fog:true, missions:true, boss:true, tutorial:true, mode:'choir', len:12, count:5, range:3, sens:10, tol:90, pace:'wait', speed:0.75, song:null, timbre:'voice'};
+const cfg = {teams:0, per:1, order:'seq', customOrder:[], fog:true, missions:true, boss:true, tutorial:true, mode:'choir', len:12, count:5, range:3, sens:10, tol:90, pace:'wait', speed:0.75, song:null, timbre:'voice'};
 try{ cfg.timbre=localStorage.getItem('heal_timbre')||'voice'; }catch(e){}
+function renderOrderPick(){
+  const box=document.getElementById('orderPick'); if(!box) return;
+  if(!cfg.teams || cfg.order!=='custom'){ box.innerHTML=''; return; }   // 頁面剛載入時隊伍資料還沒準備好
+  cfg.customOrder=cfg.customOrder.filter(i=>i<cfg.teams);
+  box.innerHTML=TEAMS.slice(0,cfg.teams).map((T,i)=>{ const k=cfg.customOrder.indexOf(i);
+    return `<button type="button" class="oc ${k>=0?'picked':''}" data-i="${i}" style="color:${T.fg}">${T.e} ${T.n}${k>=0?`<span class="num">${k+1}</span>`:''}</button>`; }).join('')
+    + `<span class="hint" style="margin:0 0 0 8px;align-self:center">${cfg.customOrder.length<cfg.teams?'依序點選，沒點到的組排在後面':'✔ 順序設定好了'}</span>`;
+  box.querySelectorAll('.oc').forEach(b=>b.onclick=()=>{ const i=Number(b.dataset.i); if(!cfg.customOrder.includes(i)) cfg.customOrder.push(i); renderOrderPick(); });
+}
+function teamOrder(){
+  const all=[...Array(cfg.teams).keys()];
+  if(cfg.order==='random') return shuffle(all);
+  if(cfg.order==='custom') return [...cfg.customOrder.filter(i=>i<cfg.teams), ...all.filter(i=>!cfg.customOrder.includes(i))];
+  return all;
+}
 function refreshSetup(){
   try{ localStorage.setItem('heal_timbre',cfg.timbre); }catch(e){}
   document.querySelectorAll('.opt[data-timbre]').forEach(x=>x.classList.toggle('on',x.dataset.timbre===cfg.timbre));
@@ -705,6 +732,8 @@ function refreshSetup(){
   document.getElementById('speedRow').style.display = cfg.mode==='song'&&cfg.pace==='beat'?'flex':'none';
   document.querySelectorAll('.pitchOnly').forEach(r=>r.style.display = cfg.mode==='choir'?'none':'flex');
   document.querySelectorAll('.teamOnly').forEach(r=>r.style.display = cfg.teams>0?'flex':'none');
+  document.getElementById('orderRow').style.display = cfg.teams>0 && cfg.order==='custom' ? 'flex' : 'none';
+  renderOrderPick();
   document.querySelectorAll('.notTeam').forEach(r=>r.style.display = cfg.teams>0?'none':'flex');
   document.querySelectorAll('.tog').forEach(b=>b.classList.toggle('on',!!cfg[b.dataset.tog]));
   document.querySelectorAll('.notSong').forEach(r=>r.style.display = cfg.mode==='song'?'none':'flex');
@@ -722,6 +751,7 @@ document.querySelectorAll('.opt').forEach(b=>{
 });
 
 document.querySelectorAll('.tog').forEach(b=>b.addEventListener('click',()=>{ cfg[b.dataset.tog]=!cfg[b.dataset.tog]; refreshSetup(); }));
+document.getElementById('orderReset').onclick=()=>{ cfg.customOrder=[]; renderOrderPick(); };
 /* ---- 歌曲清單（唱名泡泡內建＋在同一網站自訂的歌） ---- */
 const SONGS = [...BUILTIN, ...customs.map(s=>({...s, group:'自訂歌曲'}))].filter(s=>s && s.text);
 function fillSongSelect(sel){
@@ -823,11 +853,19 @@ function readMic(){
   else fHist.length=0;
   return {level, freq, clarity:p.clarity, db};
 }
+let demoBus=null;
 function ensureAC(){
   if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==='suspended') actx.resume();
+  if(!demoBus){   // 示範音（人聲／鋼琴）的總音量：放大後經過限幅器，不會破音
+    const comp=actx.createDynamicsCompressor();
+    comp.threshold.value=-10; comp.knee.value=6; comp.ratio.value=12; comp.attack.value=0.003; comp.release.value=0.15;
+    demoBus=actx.createGain(); demoBus.gain.value=DEMO_GAIN;
+    demoBus.connect(comp).connect(actx.destination);
+  }
   return actx;
 }
+const DEMO_GAIN=2.8;   // 示範音量（約 +9 dB）
 function playTone(f, dur=1.2){   // 簡單提示音（音效用）
   ensureAC();
   const o=actx.createOscillator(), g=actx.createGain();
@@ -854,7 +892,7 @@ function pianoNote(n,t,dur,vol){
   const f=noteFreq(n), nodes=[];
   const g=actx.createGain(), lp=actx.createBiquadFilter();
   lp.type='lowpass'; lp.frequency.value=Math.min(8000,f*8); lp.Q.value=0.4;
-  g.connect(lp).connect(actx.destination);
+  g.connect(lp).connect(demoBus);
   const amps=[0.5,0.3,0.16,0.09,0.05,0.03,0.02];
   amps.forEach((a0,i)=>{
     const k=i+1, o=actx.createOscillator(), h=actx.createGain();
@@ -874,7 +912,7 @@ function voiceNote(n,t,dur,vol){
   const d=Math.max(.24,Math.min(dur,b.duration-.06));
   const src=actx.createBufferSource(), g=actx.createGain();
   src.buffer=b; if(SH(n)) src.playbackRate.value=Math.pow(2,1/12);
-  src.connect(g).connect(actx.destination);
+  src.connect(g).connect(demoBus);
   const v=vol*1.5;
   g.gain.setValueAtTime(.0001,st); g.gain.exponentialRampToValueAtTime(v,st+.012);
   g.gain.setValueAtTime(v,st+d); g.gain.exponentialRampToValueAtTime(.0001,st+d+.09);
@@ -967,7 +1005,7 @@ function chime(){
 const $ = id=>document.getElementById(id);
 let lineup=[], idx=0, energy=0, running=false, tStart=0, tBeast=0, results=[];
 let streak=0, loudTime=0, spaceDown=false, target=null, targetGain=0, lastOrb=0, smoothLv=0;
-let rounds=[], R=null, M='choir', mission=null, fog=0, fogTime=30, stage=0, combo=0, nextPerfect=1.5, playT=0, lastNote=0, lastHit=0;
+let playOrder=[], rounds=[], R=null, M='choir', mission=null, fog=0, fogTime=30, stage=0, combo=0, nextPerfect=1.5, playT=0, lastNote=0, lastHit=0;
 let curZQ=Z_QUIET, curZL=Z_LOUD, bossAtk=0, bossWarn=false, drainShown=false;
 // 隊伍：bg＝橫幅底色、fg＝深色底上的文字顏色、tc＝橫幅上的文字顏色
 const TEAMS=[{n:'第一組',e:'🟥',bg:'#ef4444',fg:'#f87171',tc:'#fff'},{n:'第二組',e:'🟨',bg:'#facc15',fg:'#fde047',tc:'#1e1b4b'},
@@ -1004,7 +1042,8 @@ function startGame(){
   const pool=shuffle(BEASTS.slice());
   rounds=[];
   if(cfg.teams>0){
-    for(let i=0;i<cfg.teams*cfg.per;i++) rounds.push({beast:pool[i%pool.length], team:i%cfg.teams});
+    playOrder=teamOrder();
+    for(let p=0,k=0;p<cfg.per;p++) playOrder.forEach(t=>{ rounds.push({beast:pool[k%pool.length], team:t}); k++; });
   } else pool.slice(0,cfg.count).forEach(b=>rounds.push({beast:b, team:null}));
   if(cfg.boss) rounds.push({beast:BOSS, team:null, boss:true});
   lineup=rounds.map(r=>r.beast);
@@ -1585,8 +1624,8 @@ function render(){
 }
 function renderTop(){
   if(cfg.teams>0){
-    $('healedRow').innerHTML = TEAMS.slice(0,cfg.teams).map((T,i)=>
-      `<span class="tchip ${R && R.team===i?'cur':''}" style="color:${T.fg}">${T.e}<span class="tn"> ${T.n}</span> ${teamStars(i)}⭐</span>`).join('');
+    $('healedRow').innerHTML = playOrder.map(i=>{ const T=TEAMS[i]; return (
+      `<span class="tchip ${R && R.team===i?'cur':''}" style="color:${T.fg}">${T.e}<span class="tn"> ${T.n}</span> ${teamStars(i)}⭐</span>`); }).join('');
   } else {
     $('healedRow').innerHTML = rounds.map((r,i)=>{
       const res=results.find(x=>x.r===r);
@@ -1660,7 +1699,7 @@ function showResult(ok, secs, stars){
   $('ovTitle').textContent = ok ? `${b.n} 康復了！` : `😢 黑霧把 ${b.n} 帶走了…`;
   $('ovStars').innerHTML = starsHTML(stars);
   $('ovText').textContent = ok ? `${b.thx}（用了 ${secs.toFixed(1)} 秒）` : '別灰心！唱得穩、唱得準，黑霧就追不上你們！';
-  $('miniBoard').innerHTML = cfg.teams>0 ? TEAMS.slice(0,cfg.teams).map((t,i)=>`<span class="tchip" style="color:${t.fg};background:#0005;padding:4px 12px;border-radius:999px;font-weight:900;font-size:20px">${t.e} ${teamStars(i)}⭐</span>`).join('') : '';
+  $('miniBoard').innerHTML = cfg.teams>0 ? playOrder.map(i=>[TEAMS[i],i]).map(([t,i])=>`<span class="tchip" style="color:${t.fg};background:#0005;padding:4px 12px;border-radius:999px;font-weight:900;font-size:20px">${t.e} ${teamStars(i)}⭐</span>`).join('') : '';
   $('retryBtn').style.display = (!ok && cfg.teams===0) ? 'inline-block' : 'none';
   $('nextBtn').textContent = nextLabel();
   $('healOv').classList.add('show');

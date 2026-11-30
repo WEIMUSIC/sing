@@ -307,6 +307,58 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .cpBand span.hide{display:none}
 .tutBox.side{left:auto;right:2vw;width:min(560px,30vw)}
 .count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:#ffd36b;text-shadow:0 0 40px #ffb347;pointer-events:none;z-index:8}
+
+/* ===== 說明文字放大（投影在教室後排也看得清楚） ===== */
+.cname{font-size:clamp(30px,4vw,52px)}
+.story{font-size:clamp(20px,2.3vw,30px)}
+.msg{height:auto;min-height:1.4em;font-size:clamp(26px,3.1vw,40px)}
+.combo{font-size:clamp(20px,2.4vh,26px);height:auto;min-height:1.4em}
+.etext{font-size:clamp(17px,2.4vh,24px)}
+.legend{font-size:clamp(24px,3.1vh,34px)}
+.legend div{padding:8px 16px}
+.mtitle{font-size:clamp(34px,4vw,52px)}
+.mdesc{font-size:clamp(19px,min(2.4vw,3.4vh),30px)}
+.introTips{font-size:clamp(17px,min(2.2vw,3vh),28px)}
+.introBeast .cap{font-size:clamp(26px,2.8vw,38px)}
+.tutBox{width:min(720px,38vw)}
+.tutBox.side{width:min(680px,36vw)}
+.tutTitle{font-size:clamp(26px,min(3.6vw,5vh),50px)}
+.tutLines{font-size:clamp(18px,min(2.2vw,3.1vh),30px);line-height:1.55}
+.tutBox{max-height:94vh;overflow-y:auto;padding:20px 28px}
+.melCap{font-size:clamp(18px,2.3vh,24px);bottom:-14px}
+.mn .tag{font-size:clamp(18px,2.5vh,26px);padding:3px 12px}
+.cpBand span{font-size:clamp(20px,3vh,32px)}
+.overlay p{font-size:clamp(22px,2.6vw,32px)}
+.summary{font-size:clamp(22px,2.4vw,28px)}
+.hint{font-size:16px}
+.overlay .hint{font-size:18px}
+.healed .tchip{font-size:clamp(17px,1.9vw,24px)}
+.teamBadge{font-size:clamp(22px,2.6vw,34px)}
+.smallbtn{font-size:16px;padding:7px 13px}
+#pauseInfo{font-size:clamp(20px,2.4vw,28px)!important}
+.opt small,.tog small{font-size:14px}
+.label{font-size:18px}
+
+.healed .tchip,.teamBadge,.timer,.smallbtn{white-space:nowrap}
+.top{flex-wrap:nowrap}
+@media (max-width:1700px){ .healed .tchip .tn{display:none} }
+@media (max-width:1500px){ .smallbtn{font-size:14px;padding:6px 10px} .timer{display:none} }
+.stage{grid-template-columns:1fr 280px}
+.legend div{white-space:nowrap}
+#introOv{overflow-y:auto;justify-content:safe center}
+.introBeast img{height:min(34vh,40vw)}
+.teamBanner{margin-top:8px}
+
+@media (max-height:820px){
+  .introBeast img{height:28vh} .introBeast .cap{font-size:3.6vh;margin-top:2px}
+  .mcard{padding:14px 18px} .micon{font-size:6vh} .mtitle{font-size:5vh;margin:0}
+  .teamBanner{font-size:5.6vh;padding:2px 30px;margin-bottom:8px}
+  .introTips{margin-top:8px;padding:6px 18px;line-height:1.5}
+  #introOv .big{margin-top:10px;padding:10px 40px}
+}
+
+#setup{overflow-y:auto;justify-content:safe center;padding-top:2vh;padding-bottom:2vh}
+@media (max-height:820px){ #setup h1{font-size:clamp(28px,5vh,48px)} #setup .sub{margin:.3em 0 .8em} #setup .row{margin:6px 0} #setup .panel{padding:14px 24px} }
 </style>
 </head>
 <body>
@@ -1534,7 +1586,7 @@ function render(){
 function renderTop(){
   if(cfg.teams>0){
     $('healedRow').innerHTML = TEAMS.slice(0,cfg.teams).map((T,i)=>
-      `<span class="tchip ${R && R.team===i?'cur':''}" style="color:${T.fg}">${T.e} ${T.n} ${teamStars(i)}⭐</span>`).join('');
+      `<span class="tchip ${R && R.team===i?'cur':''}" style="color:${T.fg}">${T.e}<span class="tn"> ${T.n}</span> ${teamStars(i)}⭐</span>`).join('');
   } else {
     $('healedRow').innerHTML = rounds.map((r,i)=>{
       const res=results.find(x=>x.r===r);

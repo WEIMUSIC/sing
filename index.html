@@ -193,6 +193,8 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
       <button class="opt on" data-range="3">Do Re Mi</button>
       <button class="opt" data-range="5">Do～Sol</button>
       <button class="opt" data-range="7">Do～Si</button>
+      <button class="opt" data-range="hi">高音 Do～高音 Mi</button>
+      <button class="opt" data-range="wide">低音 Do～高音 Mi</button>
     </div>
     <div class="row pitchOnly" style="display:none"><div class="label">音準要求</div>
       <button class="opt on" data-tol="90">😊 寬鬆<small>差不多就算對（建議三、四年級）</small></button>
@@ -414,8 +416,11 @@ const beastImg = (b,cls='') => `<img class="${cls}" src="beasts/${b.img}.webp" a
 
 const SOLFA = [
   {n:'Do', pc:0, f:261.63},{n:'Re', pc:2, f:293.66},{n:'Mi', pc:4, f:329.63},
-  {n:'Fa', pc:5, f:349.23},{n:'Sol',pc:7, f:392.00},{n:'La', pc:9, f:440.00},{n:'Si', pc:11,f:493.88}
+  {n:'Fa', pc:5, f:349.23},{n:'Sol',pc:7, f:392.00},{n:'La', pc:9, f:440.00},{n:'Si', pc:11,f:493.88},
+  {n:'Do', pc:0, f:523.25, hi:true},{n:'Re', pc:2, f:587.33, hi:true},{n:'Mi', pc:4, f:659.25, hi:true}
 ];
+// 唱名範圍：[從第幾個, 到第幾個(不含)]，對應 SOLFA 的順序
+const RANGES = {3:[0,3], 5:[0,5], 7:[0,7], hi:[7,10], wide:[0,10]};
 const PC_NAME = {0:'Do',1:'#Do',2:'Re',3:'#Re',4:'Mi',5:'Fa',6:'#Fa',7:'Sol',8:'#Sol',9:'La',10:'#La',11:'Si'};
 
 /* ===================== 設定 ===================== */
@@ -732,10 +737,11 @@ function loadBeast(){
   render();
 }
 function newTarget(){
-  const pool = SOLFA.slice(0,cfg.range);
-  let t; do{ t=pool[Math.floor(Math.random()*pool.length)]; }while(target && pool.length>1 && t.n===target.n);
+  const [a,b] = RANGES[cfg.range] || [0,3];
+  const pool = SOLFA.slice(a,b);
+  let t; do{ t=pool[Math.floor(Math.random()*pool.length)]; }while(target && pool.length>1 && t===target);
   target=t; targetGain=0;
-  $('target').textContent=t.n;
+  $('target').innerHTML = t.hi ? `<small style="display:block;font-size:.38em;line-height:1.1;color:#ffd36b">高音</small>${t.n}` : t.n;
   $('target').animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:400});
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show');}

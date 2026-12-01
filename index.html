@@ -417,6 +417,43 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 
 #setup{overflow-y:auto;justify-content:safe center;padding-top:2vh;padding-bottom:2vh}
 @media (max-height:820px){ #setup h1{font-size:clamp(28px,5vh,48px)} #setup .sub{margin:.3em 0 .8em} #setup .row{margin:6px 0} #setup .panel{padding:14px 24px} }
+
+/* ===== 新版遊戲版面：上方故事區／下方音高軌道／底部輔助列 ===== */
+#game{justify-content:flex-start;padding:1vh 1.4vw;gap:.8vh}
+#game .top{flex:0 0 auto;height:6.2vh;min-height:44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#game .topL,#game .topR{display:flex;align-items:center;gap:10px}
+#game .topR{justify-content:flex-end}
+#game .topC{display:flex;align-items:center;gap:12px;justify-content:center;min-width:0}
+.lvlTitle{font-size:clamp(20px,3.4vh,34px);font-weight:900;white-space:nowrap;background:rgba(30,20,80,.55);padding:3px 22px;border-radius:999px;border:2px solid #ffffff44;text-shadow:0 2px 6px #0008}
+.lvlStars{display:flex;gap:2px;font-size:clamp(20px,3.2vh,32px);padding:2px 12px;border-radius:999px;background:#0005}
+.lvlStars span{transition:.3s} .lvlStars span.dim{filter:grayscale(1) brightness(.6);opacity:.45}
+.lvlStars span.pop{animation:starPop .5s}
+@keyframes starPop{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}
+#game .healed{position:absolute;left:1.2vw;top:9vh;flex-direction:column;align-items:flex-start;gap:4px;z-index:2;max-height:50vh;overflow:hidden}
+#game .healed img{height:clamp(26px,4.2vh,44px)}
+#game .healed .tchip{font-size:clamp(13px,1.9vh,18px)}
+#game .top,#game .stage,.track,.aux{align-self:stretch;width:auto}
+#game .stage{flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:stretch}
+#game .side,#game .cname,#game #melody,#game #miniMeter,#game #cardPitch{display:none!important}
+#game .center{height:100%;width:100%;justify-content:space-between}
+#game .story{margin:0;font-size:clamp(15px,2.3vh,22px);background:rgba(30,20,80,.45);padding:2px 18px;border-radius:999px;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game .cardRow{flex:1 1 0;min-height:0;height:auto;align-items:center}
+#game .beastbox{height:calc(100vh - 6.2vh - 31vh - 6.5vh - 3.2vh - 2.6vh - 4.6vh - 2.4vh - 4vh);min-height:120px}
+#game .msg{margin-top:.2em;font-size:clamp(17px,2.8vh,28px)}
+#game .energy{margin-top:.3em;width:min(60vw,820px);height:clamp(26px,3.6vh,40px)}
+#game .combo{margin-top:2px;height:1.2em;font-size:clamp(14px,2vh,18px)}
+.track{flex:0 0 31vh;position:relative;border-radius:18px;background:linear-gradient(180deg,rgba(20,12,60,.82),rgba(36,22,90,.82));border:2px solid #ffffff38;box-shadow:inset 0 0 30px #0006;overflow:hidden}
+.track canvas{position:absolute;inset:0;width:100%;height:100%}
+.trCap{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:clamp(15px,2.2vh,21px);font-weight:900;opacity:.8;white-space:nowrap;pointer-events:none}
+.aux{flex:0 0 6.5vh;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.auxMic{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;height:100%}
+.auxFace{font-size:clamp(22px,3.4vh,34px)}
+.auxLabel{font-weight:900;font-size:clamp(14px,2vh,19px);padding:2px 12px;border-radius:999px;background:#0005;white-space:nowrap;min-width:5.5em;text-align:center}
+#waveCv{flex:1 1 auto;min-width:80px;max-width:36vw;height:80%;border-radius:12px;background:#0004}
+.auxBtns{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.auxBtns .smallbtn{font-size:clamp(14px,1.9vh,18px)}
+.tutBox.up{left:50%;right:auto;top:6vh;transform:translateX(-50%);width:min(860px,70vw)}
+@media (max-width:1400px){ #game .timer{display:none} .lvlTitle{padding:3px 14px} }
 </style>
 </head>
 <body><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -527,19 +564,13 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 <!-- ========== GAME ========== -->
 <section id="game" class="screen">
   <div class="top">
-    <button class="gameBack" id="gameBack" type="button" title="回上一頁（回到設定）">⬅</button>
-    <div class="healed" id="healedRow"></div>
-    <div class="teamBadge" id="teamBadge" style="display:none"></div>
-    <div class="timer" id="timer">⏱ 0.0 秒</div>
-    <div><select id="songSel2" class="sel" style="display:none;font-size:14px;padding:5px 8px"></select>
-         <button class="smallbtn" id="demoBtn" style="display:none">🔊 示範</button>
-         <span class="volCtl" title="示範音量（鍵盤 ↑ ↓ 也可以調）">🔊 示範音量 <input type="range" class="dvol" min="1" max="10" step="1"> <b class="dvolNum"></b></span>
-         <button class="smallbtn" id="timbreBtn" style="display:none"></button>
-         <button class="smallbtn" id="playRef" style="display:none">🔊 聽目標音</button>
-         <button class="smallbtn" id="pauseBtn" style="font-size:16px;font-weight:700">⏸ 暫停</button>
-         <button class="smallbtn" id="calBtn">🎚 校正音量</button>
-         <button class="smallbtn" id="backBtn">⚙ 設定</button></div>
+    <div class="topL"><button class="gameBack" id="gameBack" type="button" title="回上一頁（回到設定）">⬅</button>
+      <button class="smallbtn" id="pauseBtn" style="font-size:16px;font-weight:700">⏸ 暫停</button></div>
+    <div class="topC"><div class="teamBadge" id="teamBadge" style="display:none"></div><div class="lvlTitle" id="lvlTitle"></div></div>
+    <div class="topR"><div class="lvlStars" id="lvlStars" title="治癒進度"></div><div class="timer" id="timer">⏱ 0.0 秒</div>
+      <button class="smallbtn" id="backBtn">⚙ 設定</button></div>
   </div>
+  <div class="healed" id="healedRow"></div>
   <div class="tutDim" id="tutDim"></div>
   <div class="tutBox" id="tutBox"><div class="tutTitle" id="tutTitle"></div><div class="tutLines" id="tutLines"></div><button class="big ghost" id="tutListen" style="display:none">🔊 聽目標音</button><button class="big" id="tutNext">下一步 ▶</button><div class="hint">（按 Enter 也可以）</div></div>
   <div class="stage">
@@ -600,6 +631,16 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
       <div class="legend" id="legend"></div>
       <div id="tips" style="display:none"></div>
     </div>
+  </div>
+  <div class="track" id="track"><canvas id="trackCv"></canvas><div class="trCap" id="trCap"></div></div>
+  <div class="aux">
+    <div class="auxMic"><span class="auxFace" id="auxFace">😶</span><span class="auxLabel" id="auxLabel">音量</span><canvas id="waveCv"></canvas></div>
+    <div class="auxBtns"><select id="songSel2" class="sel" style="display:none;font-size:14px;padding:5px 8px"></select>
+      <button class="smallbtn" id="demoBtn" style="display:none">🔊 示範</button>
+      <button class="smallbtn" id="playRef" style="display:none">🔁 重聽示範</button>
+      <button class="smallbtn" id="timbreBtn" style="display:none"></button>
+      <span class="volCtl" title="示範音量（鍵盤 ↑ ↓ 也可以調）">🔊 <input type="range" class="dvol" min="1" max="10" step="1"> <b class="dvolNum"></b></span>
+      <button class="smallbtn" id="calBtn">🎚 校正</button></div>
   </div>
 </section>
 
@@ -747,16 +788,16 @@ let customs=[];try{customs=JSON.parse(localStorage.getItem('bubble_customs')||'[
 <script>
 /* ===================== 資料 ===================== */
 const BEASTS = [
-  {img:1,  n:'雲朵小狗・笛笛', s:'直笛摔了一跤，吹出來的聲音都破掉了…', thx:'笛笛又吹出清亮的笛聲了！'},
-  {img:2,  n:'小號貓咪・叭叭', s:'吹小號太用力，喉嚨好痛、發不出聲音…', thx:'叭叭吹出了閃亮的勝利號角！'},
-  {img:3,  n:'高音兔・譜譜',   s:'魔法高音譜號被風吹走了，耳朵聽不見音樂…', thx:'譜譜找回高音譜號，耳朵豎得好高！'},
-  {img:4,  n:'鈴鼓熊貓・鈴鈴', s:'鈴鼓上的小鈴鐺全掉光了，搖不出聲音…', thx:'鈴鈴的鈴鼓又叮叮噹噹響起來了！'},
-  {img:5,  n:'提琴狐狸・琴琴', s:'小提琴的弦斷了一根，心情好低落…', thx:'琴琴拉出了好溫柔的旋律！'},
-  {img:6,  n:'星星企鵝・閃閃', s:'魔法星星棒沒電了，小翅膀也凍僵了…', thx:'閃閃的星星棒又發出亮晶晶的光！'},
-  {img:7,  n:'鐵琴刺蝟・叮叮', s:'鐵琴的音板亂成一團，敲不出 Do Re Mi…', thx:'叮叮敲出了一整排彩虹音階！'},
-  {img:8,  n:'小鼓綿羊・咚咚', s:'鼓棒弄丟了一支，打不出穩穩的拍子…', thx:'咚咚又打出穩穩的節奏了！'},
-  {img:9,  n:'彩虹天馬・虹虹', s:'翅膀被暴風雨淋濕，飛不起來了…', thx:'虹虹展開翅膀，飛上了彩虹！'},
-  {img:10, n:'星光小雞・啾啾', s:'抱著的星星失去光芒，啾啾好怕黑…', thx:'星星重新亮起來，啾啾開心地唱歌！'},
+  {img:1, t:'笛笛的破音直笛',  n:'雲朵小狗・笛笛', s:'直笛摔了一跤，吹出來的聲音都破掉了…', thx:'笛笛又吹出清亮的笛聲了！'},
+  {img:2, t:'叭叭的喉嚨痛',  n:'小號貓咪・叭叭', s:'吹小號太用力，喉嚨好痛、發不出聲音…', thx:'叭叭吹出了閃亮的勝利號角！'},
+  {img:3, t:'譜譜聽不見了',  n:'高音兔・譜譜',   s:'魔法高音譜號被風吹走了，耳朵聽不見音樂…', thx:'譜譜找回高音譜號，耳朵豎得好高！'},
+  {img:4, t:'鈴鈴的鈴鼓壞了',  n:'鈴鼓熊貓・鈴鈴', s:'鈴鼓上的小鈴鐺全掉光了，搖不出聲音…', thx:'鈴鈴的鈴鼓又叮叮噹噹響起來了！'},
+  {img:5, t:'琴琴的斷弦',  n:'提琴狐狸・琴琴', s:'小提琴的弦斷了一根，心情好低落…', thx:'琴琴拉出了好溫柔的旋律！'},
+  {img:6, t:'閃閃的星星棒沒電了',  n:'星星企鵝・閃閃', s:'魔法星星棒沒電了，小翅膀也凍僵了…', thx:'閃閃的星星棒又發出亮晶晶的光！'},
+  {img:7, t:'叮叮的鐵琴亂掉了',  n:'鐵琴刺蝟・叮叮', s:'鐵琴的音板亂成一團，敲不出 Do Re Mi…', thx:'叮叮敲出了一整排彩虹音階！'},
+  {img:8, t:'咚咚的鼓棒不見了',  n:'小鼓綿羊・咚咚', s:'鼓棒弄丟了一支，打不出穩穩的拍子…', thx:'咚咚又打出穩穩的節奏了！'},
+  {img:9, t:'虹虹的翅膀濕了',  n:'彩虹天馬・虹虹', s:'翅膀被暴風雨淋濕，飛不起來了…', thx:'虹虹展開翅膀，飛上了彩虹！'},
+  {img:10, t:'啾啾的星星熄滅了', n:'星光小雞・啾啾', s:'抱著的星星失去光芒，啾啾好怕黑…', thx:'星星重新亮起來，啾啾開心地唱歌！'},
 ];
 const beastImg = (b,cls='') => `<img class="${cls}" src="beasts/${b.img}.webp" alt="${b.n}" draggable="false">`;
 
@@ -1159,6 +1200,7 @@ function loadRound(){
   if(!R.boss) $('beast').innerHTML=beastImg(b);
   $('boss').className='boss'; $('boss').style.scale=''; $('boss').style.filter='';
   $('cname').textContent=b.n; $('story').textContent=b.s;
+  $('lvlTitle').textContent = R.boss ? '👹 魔王關：趕走黑霧魔王' : '🌿 '+(b.t||b.n); trReset(); lastStars=-1;
   $('beast').className='beast';
   $('msg').textContent='用溫柔穩定的聲音治療牠～'; $('msg').style.color='#fff';
   const tb=$('teamBadge');
@@ -1217,20 +1259,21 @@ function startTutorial(){
     '<b style="color:#4ade80">🟢 卡片發綠光</b> → 剛剛好，神獸最喜歡',
     '<b style="color:#f87171">🔴 卡片閃紅光、發抖</b> → 太大聲，能量會倒退',
     mission.id==='p' ? '🌙 這次是輕聲任務：要小小聲唱' : mission.id==='f' ? '💪 這次是宏亮任務：要唱飽滿一點' : '🤫 沒有光 → 太小聲，神獸聽不到',
-    '卡片右邊的細條也會跟著聲音上下',
+    '下面的聲音波紋也會跟著變顏色',
     '<b>現在大家一起唱「啊～」試試看！</b>']}];
-  if(M!=='choir') tutSteps.push({el:$('cardRow'), title:'🎯 看神獸就知道音準', listen:true, lines:[
-    `★ 卡片中間的金色線＝要唱的音（現在是「${name}」）`,
-    '✨ 你們的聲音是一顆光球，停在金色線上就對了',
-    '⬆ 光球在線下面 → 唱高一點；⬇ 在上面 → 唱低一點',
-    '⬅ 右邊飛過來的是接下來要唱的音，越高的音放越上面',
+  if(M!=='choir') tutSteps.push({el:$('track'), title:'🎯 看下面的軌道就知道音準', listen:true, lines:[
+    `🌈 彩色長條＝要唱的音（現在是「${name}」），越高的音放越上面`,
+    '⬅ 長條從右邊飛過來，碰到<b style="color:#ffd36b">金色判定線</b>就要唱',
+    '✨ 你們的聲音是一顆光點：停在長條上就對了，光球會飛去治療神獸',
+    '⬆ 光點在長條下面 → 唱高一點；⬇ 在上面 → 唱低一點',
     '<b>先按「🔊 聽目標音」，再一起唱唱看！</b>']});
   $('tutDim').classList.add('show');
   $('msg').textContent='👋 先來認識一下…'; $('msg').style.color='#fff';
   showTutStep();
 }
 function placeCenter(el, on){
-  if(el && el.id==='cardRow'){ el.classList.toggle('tutFocus', !!on || tutSteps.some((st,i)=>st.el===el && i===tutStep)); $('tutBox').classList.add('side'); return; }
+  if(el && (el.id==='cardRow'||el.id==='track')){ const act=!!on || tutSteps.some((st,i)=>st.el===el && i===tutStep); el.classList.toggle('tutFocus', act);
+    if(act){ $('tutBox').classList.toggle('up', el.id==='track'); $('tutBox').classList.toggle('side', el.id!=='track'); } return; }
   if(!on){ el.style.transform=''; setTimeout(()=>{ if(!el.style.transform) el.classList.remove('tutFocus'); },850); return; }
   el.classList.add('tutFocus');
   const prev=el.style.transition; el.style.transition='none'; el.style.transform=''; const r=el.getBoundingClientRect(); void el.offsetWidth; el.style.transition=prev;
@@ -1249,13 +1292,14 @@ function tutNext(){
   if(!TUT || !$('tutBox').classList.contains('in')) return;
   tutStep++;
   if(tutStep<tutSteps.length){ showTutStep(); return; }
-  tutSteps.forEach(st=>placeCenter(st.el,false)); $('cardRow').classList.remove('tutFocus');
+  tutSteps.forEach(st=>placeCenter(st.el,false)); $('cardRow').classList.remove('tutFocus'); $('track').classList.remove('tutFocus');
   $('tutDim').classList.remove('show'); $('tutBox').classList.remove('in');
   tutDone=true;
   setTimeout(()=>{ TUT=false; reallyBegin(); }, 850);
 }
 function resetTut(){
   TUT=false; $('tutDim').classList.remove('show'); $('tutBox').classList.remove('in');
+  $('track').classList.remove('tutFocus');
   [document.querySelector('.meterwrap'),$('noteBox'),$('cardRow')].forEach(el=>{ el.style.transform=''; el.classList.remove('tutFocus'); });
 }
 $('tutNext').onclick=tutNext;
@@ -1401,7 +1445,7 @@ function step(dt, now){
     }
     $('msg').textContent = M==='echo' ? '👂 神獸在唱，仔細聽…' : hintOn ? `🔊 先聽目標音「${target.hi?'高音 ':''}${target.n}」… ${left}` : '🔊 示範中，請仔細聽…'; $('msg').style.color='#9be7ff';
     $('vfill').style.height='0'; $('timer').textContent = M==='echo'?'⏱ 聽…':'⏱ 示範中'; document.body.classList.remove('tooLoud');
-    resetCardFx(); renderMelody(0); if(M!=='choir'){ $('cpLabel').textContent=(hintOn&&target)?PC_NAME[target.pc]+' ★':'👂'; }
+    resetCardFx(); renderMelody(0); trUpdate(null,false,0,0,'idle',dt,true); drawWave('none'); if(M!=='choir'){ $('cpLabel').textContent=(hintOn&&target)?PC_NAME[target.pc]+' ★':'👂'; }
     if(M!=='choir'){ $('pverdict').textContent='👂 先聽…'; $('pverdict').style.color='#9be7ff'; $('ball').style.opacity=.25; }
     return;
   }
@@ -1460,6 +1504,7 @@ function step(dt, now){
   if(quake) $('mood').textContent='😱';
   updateCardPitch(tpc,singing,lv,freq);
   renderMelody(TUT?0:melodyProgress());
+  trUpdate(tpc,singing,lv,freq,state,dt,false); drawWave(vz); renderLvlStars();
   if(TUT){ if(M!=='choir') updateLadder(tpc,singing,lv,freq,state,detName); return; }   // 開場介紹：只讓大家試唱看畫面
 
   if(state==='good'){ streak+=dt; } else streak=Math.max(0,streak-dt*1.5);
@@ -1670,6 +1715,154 @@ function melodyProgress(){
   if(M==='note') return targetGain/34;
   return 0;
 }
+/* ===== 下方音高軌道：彩色長條從右往左飛，經過金色判定線時要唱準 ===== */
+const TR={W:0,H:0,dpr:1,ctx:null,smin:-2,smax:10,pos:0,cy:null,trail:[],hist:new Map(),hit:false,status:'',listen:false,lastNow:0};
+function trReset(){ TR.hist.clear(); TR.trail=[]; TR.cy=null; TR.posInit=false; }
+function trSize(){
+  const cv=$('trackCv'); if(!cv) return false; const r=cv.getBoundingClientRect(), d=devicePixelRatio||1;
+  if(!r.width||!r.height) return false;
+  if(r.width!==TR.W||r.height!==TR.H||d!==TR.dpr){ TR.W=r.width; TR.H=r.height; TR.dpr=d; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); }
+  TR.ctx=cv.getContext('2d'); TR.ctx.setTransform(d,0,0,d,0,0); return true;
+}
+const trLabelW=()=>Math.max(70,Math.min(110,TR.W*0.065));
+const trLineX=()=>trLabelW()+(TR.W-trLabelW())*0.13;
+const trY=v=>{ const top=22,bot=TR.H-14; return top+(TR.smax-v)/(TR.smax-TR.smin)*(bot-top); };
+function trSeq(){
+  const beat = M==='song' && cfg.pace==='beat';
+  const items=[]; let pos=0, cur=null;
+  if(M==='song' && S.notes && S.notes.length){
+    let acc=0, accCur=0;
+    S.notes.forEach((x,k)=>{ const d=beat? x.beats*S.beatSec : x.beats;
+      if(k===S.ni) accCur=acc;
+      if(!x.rest && k>=S.ni-5 && k<S.ni+14){ const it={id:'k'+k,s:semiOf(x.n),name:NM(x.n),col:COLORS[DG(x.n)],start:acc,dur:d}; items.push(it); if(k===S.ni) cur=it; }
+      acc+=d; });
+    if(S.ni>=S.notes.length) accCur=acc;
+    const nt=S.notes[S.ni];
+    pos = beat ? (S.phase==='count' ? -(4*S.beatSec-(S.countT||0)) : accCur+S.t)
+               : accCur + (nt&&!nt.rest ? Math.min(1,S.hold/HOLD)*nt.beats*0.85 : 0);
+    return {items,pos,beat,span:beat?Math.max(4.5,8*S.beatSec):8,cur};
+  }
+  let list=[], base=0, prog=0;
+  if(M==='note' && target){ list=[target,...noteQ].slice(0,4).map((t,i)=>({...solItem(t),id:'n'+(noteBase+i),idx:noteBase+i})); base=noteBase; prog=Math.min(1,targetGain/34); }
+  if(M==='echo' && E.seq.length){ const off=(E.rid||0)*60; list=E.seq.map((t,i)=>({...solItem(t),id:`e${E.rid}-${i}`,idx:off+i})); base=off+E.i; prog=Math.min(1,E.hold/0.45); }
+  list.forEach(x=>{ const it={id:x.id,s:x.s,name:x.name,col:x.col,start:x.idx*1.35,dur:1}; TR.hist.set(x.id,it); });
+  TR.hist.forEach(it=>items.push(it));
+  cur = items.find(it=>it.start===base*1.35) || null;
+  pos = base*1.35 + prog*0.85;
+  return {items,pos,beat:false,span:5.2,cur};
+}
+function trUpdate(tpc,singing,lv,freq,state,dt,listen){
+  if(!trSize()) return;
+  const now=performance.now()/1000;
+  const Q = M==='choir' ? {items:[],pos:0,beat:false,span:6,cur:null} : trSeq();
+  // 位置：跟拍＝真實時間；其他＝平滑滑過去（跳太遠就直接到）
+  if(Q.beat || !TR.posInit || Math.abs(Q.pos-TR.pos)>6){ TR.pos=Q.pos; TR.posInit=true; } else TR.pos += (Q.pos-TR.pos)*Math.min(1,dt*7);
+  const lineX=trLineX(), ppu=(TR.W-lineX)/Q.span;
+  // 音域：看得到的長條＋上下留一點空間
+  let lo=Infinity, hi=-Infinity;
+  Q.items.forEach(it=>{ const x=lineX+(it.start-TR.pos)*ppu; if(x+it.dur*ppu>-20 && x<TR.W+ppu*3){ lo=Math.min(lo,it.s); hi=Math.max(hi,it.s); } });
+  if(lo===Infinity){ lo=0; hi=7; if(M==='choir'){ lo=0; hi=12; } }
+  lo-=2; hi+=2; if(hi-lo<10){ const c=(hi+lo)/2; lo=c-5; hi=c+5; }
+  TR.smin+=(lo-TR.smin)*Math.min(1,dt*3); TR.smax+=(hi-TR.smax)*Math.min(1,dt*3);
+  // 光點：把聽到的音折到目標音附近（高八度、低八度都算）
+  const refS = Q.cur ? Q.cur.s : (tpc!==null ? tpc : (TR.smin+TR.smax)/2);
+  let show=false;
+  if(!listen && singing && lv>0.05 && freq>0){
+    let d=12*Math.log2(freq/261.63)-refS; d=((d%12)+18)%12-6;
+    const cs=refS+d; TR.cy = TR.cy===null ? cs : TR.cy+(cs-TR.cy)*0.5; show=true;
+    const a=Math.abs(d*100);
+    TR.status = state==='loud' ? 'far' : M==='choir' ? (state==='good'?'ok':'near') : (a<=cfg.tol?'ok':(a<=cfg.tol+80?'near':'far'));
+  }
+  TR.hit = show && state==='good';
+  TR.trail.push({t:now, v:show?TR.cy:null, st:TR.status});
+  while(TR.trail.length && now-TR.trail[0].t>4) TR.trail.shift();
+  if(TR.hist.size>40){ const ks=[...TR.hist.keys()]; ks.slice(0,TR.hist.size-30).forEach(k=>TR.hist.delete(k)); }
+  // 說明字
+  const cap = listen ? '👂 先聽，等一下換你們唱' : M==='choir' ? '✨ 穩穩地唱，讓光點拉出一條平平的線' :
+              (!TR.hit && !show ? '彩色長條飛到金色線時，跟著唱出來 🎤' : '');
+  if($('trCap').textContent!==cap) $('trCap').textContent=cap;
+  trDraw(Q, lineX, ppu, show, now);
+}
+const ST_COL={ok:'#4ade80',near:'#facc15',far:'#f87171'};
+function rr(c,x,y,w,h,r){ r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function trDraw(Q,lineX,ppu,show,now){
+  const c=TR.ctx, W=TR.W, H=TR.H, lw=trLabelW();
+  c.clearRect(0,0,W,H);
+  const gap=Math.abs(trY(0)-trY(1));
+  // 音階線＋左邊唱名
+  const tgtS = Q.cur ? Q.cur.s : null;
+  c.textBaseline='middle'; c.textAlign='right';
+  for(let v=Math.ceil(TR.smin); v<=Math.floor(TR.smax); v++){
+    const pc=((v%12)+12)%12; if(!SCALE_PC.includes(pc)) continue;
+    const y=trY(v), isT=v===tgtS;
+    c.strokeStyle = isT ? 'rgba(255,211,107,.55)' : 'rgba(255,255,255,.12)'; c.lineWidth = isT?2:1;
+    c.beginPath(); c.moveTo(lw,y); c.lineTo(W,y); c.stroke();
+    const nm=(v>=12?'高 ':v<0?'低 ':'')+PC_NAME[pc];
+    c.font=`900 ${Math.max(13,Math.min(22,gap*1.5))}px system-ui,sans-serif`;
+    c.fillStyle = isT ? '#ffd36b' : 'rgba(255,255,255,.78)';
+    c.fillText(nm, lw-10, y);
+  }
+  c.fillStyle='rgba(0,0,0,.18)'; c.fillRect(0,0,lw,H);
+  // 長條
+  const bh=Math.max(16,Math.min(34,gap*1.7));
+  Q.items.forEach(it=>{
+    const x=lineX+(it.start-TR.pos)*ppu, w=Math.max(10,it.dur*ppu-8);
+    if(x>W+10 || x+w<lw-40) return;
+    const y=trY(it.s), isCur=it===Q.cur, past=x+w<lineX-2;
+    c.save(); c.beginPath(); c.rect(lw,0,W-lw,H); c.clip();
+    c.globalAlpha = past ? .28 : 1;
+    if(isCur && TR.hit){ c.shadowColor='#ffd36b'; c.shadowBlur=24; }
+    rr(c,x,y-bh/2,w,bh,bh/2); c.fillStyle=it.col; c.fill();
+    c.shadowBlur=0;
+    c.lineWidth = isCur?3:1.5; c.strokeStyle = isCur ? (TR.hit?'#fff7cc':'#ffffffcc') : '#ffffff66'; c.stroke();
+    if(w>34){ c.fillStyle='#fff'; c.textAlign='left'; c.font=`900 ${Math.min(20,bh*0.62)}px system-ui,sans-serif`;
+      c.shadowColor='#0009'; c.shadowBlur=3; const r0=Math.max(13,Math.min(22,gap*1.2)); let tx=x+12; if(x<lineX+r0+4 && x+w>lineX) tx=lineX+r0+8; if(tx<x+w-20) c.fillText(it.name, tx, y+1); }
+    c.restore();
+  });
+  // 判定線
+  c.save(); c.shadowColor='#ffd36b'; c.shadowBlur=TR.hit?26:12; c.strokeStyle=TR.hit?'#fff3b0':'#ffd36b'; c.lineWidth=TR.hit?5:3.5;
+  c.beginPath(); c.moveTo(lineX,8); c.lineTo(lineX,H-8); c.stroke(); c.restore();
+  // 光點尾巴（往左流走）
+  const sp = Q.beat ? ppu : 150;
+  c.lineCap='round'; c.lineJoin='round';
+  for(let i=1;i<TR.trail.length;i++){
+    const a=TR.trail[i-1], b=TR.trail[i]; if(a.v===null||b.v===null) continue;
+    const xa=lineX-(now-a.t)*sp, xb=lineX-(now-b.t)*sp; if(xb<lw) continue;
+    c.strokeStyle=ST_COL[b.st]||'#fff'; c.globalAlpha=Math.max(0,1-(now-b.t)/2.2)*.9; c.lineWidth=6;
+    c.beginPath(); c.moveTo(Math.max(lw,xa),trY(a.v)); c.lineTo(xb,trY(b.v)); c.stroke();
+  }
+  c.globalAlpha=1;
+  // 孩子的光點
+  if(show && TR.cy!==null){
+    const y=trY(Math.max(TR.smin+.3,Math.min(TR.smax-.3,TR.cy))), col=ST_COL[TR.status]||'#fff', r=Math.max(13,Math.min(22,gap*1.2));
+    c.save(); c.shadowColor=col; c.shadowBlur=TR.hit?34:18;
+    const g=c.createRadialGradient(lineX,y,1,lineX,y,r); g.addColorStop(0,'#fff'); g.addColorStop(.45,'#fff'); g.addColorStop(1,col);
+    c.fillStyle=g; c.beginPath(); c.arc(lineX,y,r,0,7); c.fill(); c.restore();
+    c.fillStyle='#1e1b4b'; c.textAlign='center'; c.font=`900 ${r}px system-ui,sans-serif`;
+    c.fillText(TR.status==='ok'?'♪':(Q.cur && TR.cy<Q.cur.s?'⬆':(Q.cur?'⬇':'♪')), lineX, y+1);
+    TR.cursorScreen = (()=>{ const rc=$('trackCv').getBoundingClientRect(); return {x:rc.left+lineX, y:rc.top+y}; })();
+  } else TR.cursorScreen=null;
+}
+/* 底部麥克風波紋 */
+function drawWave(vz){
+  const cv=$('waveCv'); if(!cv) return; const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; if(!r.width) return;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){ cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); }
+  const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,r.width,r.height);
+  const col={loud:'#f87171',good:'#4ade80',quiet:'#cbd5e1',none:'#94a3b8'}[vz]||'#94a3b8';
+  c.strokeStyle=col; c.lineWidth=2.5; c.shadowColor=col; c.shadowBlur=vz==='good'?10:4; c.beginPath();
+  const n=200, step=buf?Math.floor(buf.length/n):1, mid=r.height/2;
+  for(let i=0;i<n;i++){ const v=buf?buf[i*step]:0; const x=i/(n-1)*r.width, y=mid-Math.max(-1,Math.min(1,v*4))*mid*0.9; i?c.lineTo(x,y):c.moveTo(x,y); }
+  c.stroke();
+  $('auxFace').textContent={loud:'😱',good:'😊',quiet:'🤫',none:'😶'}[vz];
+  const L=$('auxLabel'); L.textContent={loud:'太大聲！',good:'剛剛好',quiet:'太小聲',none:'音量'}[vz];
+  L.style.background={loud:'#dc2626',good:'#16a34a',quiet:'#475569',none:'#0005'}[vz];
+}
+let lastStars=-1;
+function renderLvlStars(){
+  const n = R ? Math.min(5,Math.floor((R.boss?energy:energy)/20)) : 0;
+  if(n===lastStars) return;
+  const el=$('lvlStars'); el.innerHTML=[0,1,2,3,4].map(k=>`<span class="${k<n?'':'dim'}${k===n-1&&n>lastStars&&lastStars>=0?' pop':''}">⭐</span>`).join(''); lastStars=n;
+}
 function updateCardPitch(tpc,singing,lv,freq){
   const cp=$('cardPitch');
   if(M==='choir'){ cp.style.display='none'; return; }
@@ -1767,7 +1960,7 @@ function stageUp(k){
 function spawnOrb(){
   const el=R&&R.boss?$('boss'):$('beast'), box=el.getBoundingClientRect();
   const o=document.createElement('div'); o.className='orb';
-  const sx=Math.random()*innerWidth, sy=innerHeight+10;
+  const cs=TR.cursorScreen; const sx=cs?cs.x+(Math.random()-.5)*16:Math.random()*innerWidth, sy=cs?cs.y:innerHeight+10;
   const tx=box.left+box.width/2+(Math.random()-.5)*box.width*.4, ty=box.top+box.height/2;
   o.style.left=sx+'px'; o.style.top=sy+'px'; document.body.appendChild(o);
   o.animate([{transform:'translate(0,0) scale(.6)',opacity:1},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(1.2)`,opacity:.2}],

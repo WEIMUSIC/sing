@@ -516,6 +516,84 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 .idxRow button.lock{color:#ffffff88}
 .idxRow button.cur{border-color:#ffd36b;background:#ffd36b33}
 .dexCount{font-weight:900;white-space:nowrap;color:#ffd36b}
+
+.dexChap{text-align:center;font-weight:900;font-size:clamp(15px,2.2vh,20px);color:#ffe9a8;margin-top:-.6vh}
+.ensBtn{font:inherit;font-weight:900;font-size:clamp(15px,2.2vh,20px);cursor:pointer;border:none;border-radius:999px;padding:6px 18px;color:#3b0764;
+  background:linear-gradient(180deg,#fff1b8,#ffd36b);box-shadow:0 0 0 2px #fff8,0 0 20px #ffd36b;animation:wandPulse 1.6s ease-in-out infinite}
+@keyframes wandPulse{50%{box-shadow:0 0 0 2px #fff,0 0 36px #ffe9a8;transform:rotate(-3deg) scale(1.05)}}
+.artWrap{height:100%;display:flex;align-items:center;justify-content:center;animation:artFloat 3.2s ease-in-out infinite}
+.dexArt img{animation:breathe 2.6s ease-in-out infinite!important;transform-origin:50% 100%}
+.dexArt.locked img{animation:none!important}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
+.artWrap.happy{animation:happyJump .95s cubic-bezier(.3,1.4,.5,1)}
+@keyframes happyJump{0%{transform:none}18%{transform:translateY(8px) scale(1.08,.9)}45%{transform:translateY(-46px) rotate(-6deg) scale(.96,1.06)}
+  65%{transform:translateY(-10px) rotate(5deg)}82%{transform:translateY(4px) scale(1.05,.95)}100%{transform:none}}
+.joyP{position:fixed;z-index:30;pointer-events:none;font-size:30px;color:#ffd36b;text-shadow:0 0 10px #fff;animation:joyUp 1.4s ease-out both}
+@keyframes joyUp{0%{transform:translate(-50%,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) scale(1.2) rotate(30deg);opacity:0}}
+.idxRow{gap:14px}
+.idxChap{display:flex;flex-direction:column;gap:2px;padding:2px 8px 4px;border-radius:14px;border:1.5px solid #ffffff22}
+.idxChap.cur{border-color:#ffd36b88;background:#ffd36b14}
+.idxChapName{font-size:13px;font-weight:900;color:#ffe9a8;white-space:nowrap}
+.idxBtns{display:flex;gap:6px}
+#ensOv h2{font-size:clamp(28px,5vh,48px);color:#ffe9a8}
+.ensRow{display:flex;gap:3vw;align-items:flex-end;justify-content:center;margin:3vh 0}
+.ensCard{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:900;font-size:clamp(16px,2.4vh,22px);transition:filter .2s}
+.ensCard img{height:min(36vh,22vw);border-radius:16px;filter:drop-shadow(0 0 10px #ffd36b88);transform-origin:50% 100%}
+.ensCard.hit img{animation:ensHit .32s ease-out}
+.ensCard.hit{filter:drop-shadow(0 0 22px #ffe9a8)}
+@keyframes ensHit{0%{transform:scale(1)}40%{transform:translateY(-14px) scale(1.06,.96)}100%{transform:scale(1)}}
+.ensCard.finale img{animation:happyJump .95s cubic-bezier(.3,1.4,.5,1) 2}
+
+/* ===== 統一材質：半透明深藍綠磨砂玻璃＋細金色描邊（星光角飾） ===== */
+:root{--gl:linear-gradient(160deg,rgba(18,74,88,.58),rgba(10,40,60,.66));--glB:rgba(255,214,120,.62);
+  --glSh:inset 0 0 0 4px rgba(0,0,0,0),inset 0 0 0 5px rgba(255,214,120,.16),inset 0 0 24px rgba(255,214,120,.07),0 8px 28px rgba(0,18,28,.42)}
+#setup .panel,.track,.bpage,.bpage.right,.tutBox,.dexIndex,.mcard,.lvlTitle,.lvlStars,.story,#game .story,.pageBack,.dexPage,.flip,.smallbtn,.sel,.opt,
+#waveCv,.energy,.healed .tchip,.pauseCard,.miniBoard .tchip{
+  background:var(--gl)!important;border:1.5px solid var(--glB)!important;box-shadow:var(--glSh)!important;
+  backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);color:#fff}
+.opt.on{background:linear-gradient(135deg,rgba(124,92,255,.85),rgba(255,111,181,.85))!important;border-color:#ffe9a8!important;box-shadow:0 0 16px rgba(255,214,120,.45),inset 0 0 0 1px #fff6!important}
+.smallbtn:hover,.opt:hover,.pageBack:hover,.flip:hover{border-color:#fff3b0!important;box-shadow:var(--glSh),0 0 14px rgba(255,214,120,.5)!important}
+.overlay{background:radial-gradient(ellipse at 50% 40%,rgba(14,60,72,.88),rgba(4,18,30,.95))!important;backdrop-filter:blur(6px)}
+.energy .efill{border-radius:inherit}
+/* 星光角飾 */
+#setup .panel,.track,.bpage,.mcard{position:relative}
+#setup .panel::before,.track::before,.bpage::before,.tutBox::before,.mcard::before,
+#setup .panel::after,.track::after,.bpage::after,.tutBox::after,.mcard::after{content:'✦';position:absolute;color:#ffd36b;font-size:16px;line-height:1;text-shadow:0 0 8px #ffd36b;pointer-events:none;z-index:3}
+#setup .panel::before,.track::before,.bpage::before,.tutBox::before,.mcard::before{left:9px;top:7px}
+#setup .panel::after,.track::after,.bpage::after,.tutBox::after,.mcard::after{right:9px;bottom:7px}
+/* 圖鑑頁改成玻璃：文字改亮色 */
+.bpage{color:#fff7e6}
+.pgHead{color:#ffe9a8;border-bottom-color:rgba(255,214,120,.45)}
+.dexInfo dt{color:#ffd36b} .rLine b{color:#ffd36b} .dexTap{color:#fff}
+.rec .pill{background:rgba(255,255,255,.1);border-color:rgba(255,214,120,.5);color:#fff}
+.rec .pill big{color:#86efac}
+.trailBox{background:rgba(6,24,40,.7);border-color:rgba(255,214,120,.5)}
+.badgeBtn{background:rgba(255,214,120,.12);color:#ffe9a8;border-color:#ffd36b}
+.medal{color:#ffe9a8} .lockedMsg{color:#ffe9a8}
+.dexArt.locked::after{color:#ffe9a8}
+.mcard{color:#fff7e6}
+
+.buds{position:absolute;inset:0;pointer-events:none}
+#game .energy{overflow:visible} .efog{border-radius:0 26px 26px 0}
+.bud{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:clamp(26px,4vh,40px);line-height:1;filter:drop-shadow(0 0 4px #0008);transition:filter .3s}
+.bud:not(.open){filter:grayscale(.3) brightness(.85) drop-shadow(0 0 3px #0008)}
+.bud.open{filter:drop-shadow(0 0 10px #ffd1ec)}
+.bud.pop{animation:bloom .8s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bloom{0%{transform:translate(-50%,-50%) scale(.2) rotate(-90deg)}60%{transform:translate(-50%,-50%) scale(1.7) rotate(10deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+#game .etext{font-size:clamp(14px,2vh,18px)}
+
+/* 轉場：鏡頭拉近 */
+body.zoomGo #bgScene{transition:transform .65s cubic-bezier(.5,0,.8,.4),opacity .65s,filter .65s;transform:translate(-50%,-50%) scale(1.9);opacity:0;filter:blur(6px) brightness(1.4)}
+body.zoomGo #setup>*{transition:opacity .4s,transform .5s;opacity:0;transform:scale(1.15)}
+#game.enter .beastbox{animation:camIn .95s cubic-bezier(.2,.8,.3,1) both}
+#game.enter .story,#game.enter .msg,#game.enter .energy,#game.enter .combo{animation:fadeUp .6s ease-out .45s both}
+#game.enter .track{animation:riseUp .8s cubic-bezier(.2,1.1,.4,1) .2s both}
+#game.enter .aux{animation:riseUp .7s cubic-bezier(.2,1.1,.4,1) .35s both}
+#game.enter .top{animation:dropIn .6s cubic-bezier(.2,1.1,.4,1) .3s both}
+@keyframes camIn{0%{transform:scale(2.4) translateY(8vh);filter:blur(8px) brightness(1.6);opacity:.2}100%{transform:none;filter:none;opacity:1}}
+@keyframes riseUp{0%{transform:translateY(120%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes dropIn{0%{transform:translateY(-140%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fadeUp{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
 </style>
 </head>
 <body><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -716,8 +794,9 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
   <div class="dexTop">
     <button class="pageBack dexBack" id="dexBack" type="button">◀ 返回森林</button>
     <div class="dexTitle">《 森林守護靈・魔法聲音圖鑑 》</div>
-    <div class="dexTopR"><select id="dexCls" class="sel"></select><span class="dexPage" id="dexPage"></span></div>
+    <div class="dexTopR"><button class="ensBtn" id="ensBtn" type="button" style="display:none">🪄 合奏魔法棒</button><select id="dexCls" class="sel"></select><span class="dexPage" id="dexPage"></span></div>
   </div>
+  <div class="dexChap" id="dexChap"></div>
   <div class="book">
     <button class="flip prev" id="dexPrev" type="button">‹</button>
     <div class="bpage left">
@@ -739,6 +818,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
   <div class="dexIndex"><span class="idxLab">快速切換：</span><div class="idxRow" id="dexIdx"></div><span class="dexCount" id="dexCount"></span></div>
 </section>
 
+<div class="overlay" id="ensOv"><h2 id="ensTitle"></h2><div class="ensRow" id="ensRow"></div><button class="big" id="ensStop">⏹ 停止合奏</button></div>
 <!-- ========== OVERLAYS ========== -->
 <div class="overlay" id="introOv">
   <div class="teamBanner" id="introTeam"></div>
@@ -1296,7 +1376,7 @@ function loadRound(){
   if(!R.boss) $('beast').innerHTML=beastImg(b);
   $('boss').className='boss'; $('boss').style.scale=''; $('boss').style.filter='';
   $('cname').textContent=b.n; $('story').textContent=b.s;
-  $('lvlTitle').textContent = R.boss ? '👹 魔王關：趕走黑霧魔王' : '🌿 '+(b.t||b.n); trReset(); lastStars=-1;
+  $('lvlTitle').textContent = R.boss ? '👹 魔王關：趕走黑霧魔王' : '🌿 '+(b.t||b.n); trReset(); lastStars=-1; budState='';
   $('beast').className='beast';
   $('msg').textContent='用溫柔穩定的聲音治療牠～'; $('msg').style.color='#fff';
   const tb=$('teamBadge');
@@ -1403,6 +1483,7 @@ $('tutListen').onclick=()=>{ if(M==='note'&&target) playNote(SOLFA.indexOf(targe
 function beginRound(){
   if(!$('introOv').classList.contains('show')) return;
   $('introOv').classList.remove('show');
+  const G=$('game'); G.classList.remove('enter'); void G.offsetWidth; G.classList.add('enter'); setTimeout(()=>G.classList.remove('enter'),1400);
   ensureAC();
   if(cfg.tutorial && idx===0 && !tutDone){ startTutorial(); return; }
   reallyBegin();
@@ -1954,6 +2035,18 @@ function drawWave(vz){
   const L=$('auxLabel'); L.textContent={loud:'太大聲！',good:'剛剛好',quiet:'太小聲',none:'音量'}[vz];
   L.style.background={loud:'#dc2626',good:'#16a34a',quiet:'#475569',none:'#0005'}[vz];
 }
+
+/* 能量條上的 5 朵花：每 20% 綻放一朵（魔王關＝黑霧散成星光） */
+const BUD_AT=[20,40,60,80,100]; let budState='';
+function renderBuds(){
+  const bar=$('energyBar'); if(!bar) return;
+  let box=$('buds'); if(!box){ box=document.createElement('div'); box.id='buds'; box.className='buds'; bar.appendChild(box); }
+  const boss=!!(R&&R.boss), key=(boss?'b':'n')+BUD_AT.map(v=>energy>=v-0.01?1:0).join('');
+  if(key===budState) return;
+  const prev=budState; budState=key;
+  box.innerHTML=BUD_AT.map((v,i)=>{ const open=energy>=v-0.01, was=prev && prev[0]===key[0] && prev[i+1]==='1';
+    return `<span class="bud ${open?'open':''} ${open&&!was?'pop':''}" style="left:${i===4?96:v-2}%">${open?(boss?'✨':'🌸'):(boss?'☁️':'🌱')}</span>`; }).join('');
+}
 let lastStars=-1;
 function renderLvlStars(){
   const n = R ? Math.min(5,Math.floor((R.boss?energy:energy)/20)) : 0;
@@ -2004,7 +2097,8 @@ function render(){
   const e=energy/100;
   $('efill').style.width = (R.boss ? 100-energy : energy)+'%';
   $('efill').style.background = R.boss ? 'linear-gradient(90deg,#7f1d1d,#ef4444)' : '';
-  $('etext').textContent = R.boss ? `👹 魔王血量 ${Math.ceil(100-energy)}%` : `治癒能量 ${Math.floor(energy)}%`;
+  $('etext').textContent = R.boss ? '👹 黑霧魔王' : '';
+  renderBuds();
   if(R.boss){ $('boss').style.scale = 1-e*0.35; $('boss').style.filter=`brightness(${1-e*0.35}) saturate(${1-e*0.5})`; $('aura').style.opacity=0; return; }
   // 三段變身：每一段有明顯差別，段內再慢慢變亮
   const base=[[1,.55],[.55,.75],[.2,.92]][stage], inStage=Math.max(0,e-stage*0.34);
@@ -2155,13 +2249,13 @@ function pauseGame(){
   paused=true; pauseAt=performance.now(); stopDemo(); showCount(0); try{ if(RS.rec&&RS.rec.state==='recording') RS.rec.pause(); }catch(e){}
   $('pauseBeast').innerHTML = R.boss ? BOSS_HTML : beastImg(R.beast);
   $('pauseBeast').style.filter=$('beast').style.filter;
-  $('pauseInfo').textContent = R.boss ? `黑霧魔王還剩 ${Math.ceil(100-energy)}% 血量` : `${R.beast.n} 目前恢復了 ${Math.floor(energy)}%`;
+  const nb=Math.floor(energy/20); $('pauseInfo').textContent = R.boss ? `黑霧魔王：${'✨'.repeat(nb)}${'☁️'.repeat(5-nb)}` : `${R.beast.n} 的治癒花園：${'🌸'.repeat(nb)}${'🌱'.repeat(5-nb)}`;
   $('pauseOv').classList.add('show');
 }
 function resumeGame(){
   if(!paused) return;
   const away=performance.now()-pauseAt;
-  tBeast+=away; tStart+=away;            // 休息的時間不算進治療時間
+  tBeast+=away; tStart+=away; RS.pausedMs+=away;            // 休息的時間不算進治療時間
   paused=false; $('pauseOv').classList.remove('show'); try{ if(RS.rec&&RS.rec.state==='paused') RS.rec.resume(); }catch(e){}
   last=performance.now();
   if(M==='note') hintNote(2.5);          // 休息回來先再聽一次目標音
@@ -2190,7 +2284,7 @@ addEventListener('resize',()=>{ if(cfg.mode==='song') markStrip(); });
 /* ===================== 鍵盤 ===================== */
 /* ===================== 神獸圖鑑 ===================== */
 // ---- 每一回合的紀錄：音準、聲音軌跡、錄音 ----
-const RS={tSing:0,tGood:0,trail:[],acc:0,rec:null};
+const RS={tSing:0,tGood:0,trail:[],acc:0,rec:null,goodT:[],pausedMs:0};
 function rsStop(){
   const r=RS.rec; RS.rec=null;
   return new Promise(res=>{ if(!r||r.state==='inactive'){ res(null); return; }
@@ -2198,7 +2292,7 @@ function rsStop(){
     try{ r.stop(); }catch(e){ res(null); } });
 }
 function rsStart(){
-  rsStop(); RS.tSing=0; RS.tGood=0; RS.trail=[]; RS.acc=0;
+  rsStop(); RS.tSing=0; RS.tGood=0; RS.trail=[]; RS.acc=0; RS.goodT=[]; RS.pausedMs=0;
   if(micStream && window.MediaRecorder){ try{ const r=new MediaRecorder(micStream), ch=[]; r._ch=ch;
     r.ondataavailable=e=>{ if(e.data&&e.data.size) ch.push(e.data); }; r.start(1000); RS.rec=r; RS.recT=performance.now(); }catch(e){ RS.rec=null; } }
 }
@@ -2208,7 +2302,8 @@ function rsTick(state,dt){
   RS.acc+=dt;
   if(RS.acc>=0.1){ RS.acc=0;
     let v=null; if(singing && TR.cy!==null) v = M==='choir' ? TR.cy : Math.max(-3,Math.min(3,TR.cy-TR.ref));
-    RS.trail.push(v===null?null:[+v.toFixed(2), state==='good'?1:0]); if(RS.trail.length>450) RS.trail.shift(); }
+    RS.trail.push(v===null?null:[+v.toFixed(2), state==='good'?1:0]); if(RS.trail.length>450) RS.trail.shift();
+    if(RS.rec && state==='good') RS.goodT.push((performance.now()-RS.recT-RS.pausedMs)/1000); }
   if(RS.rec && performance.now()-RS.recT>120000) rsStop();      // 錄音最長 2 分鐘
 }
 // ---- 儲存：文字紀錄放 localStorage、錄音放 IndexedDB（都只在這台電腦）----
@@ -2235,9 +2330,79 @@ async function dexRecord(b,stars,secs){
   C[b.img]=e; dexSaveLS();
   const msg = !old ? '📖 新神獸收進圖鑑了！' : better ? '📖 圖鑑紀錄更新了！' : '';
   if(msg) setTimeout(()=>{ const t=$('ovText'); t.innerHTML=t.textContent+`<br><b style="color:#ffd36b">${msg}</b>`; },0);
-  const blob=await blobP;
-  if(better && blob){ try{ await idbPut(cls+'|'+b.img, blob); e.hasRec=true; dexSaveLS(); }catch(err){} }
+  const goodT=RS.goodT.slice(), tonic=bgmTonic();
+  const raw=await blobP;
+  if(better && raw){ let blob=raw; try{ blob=await makeHighlight(raw,goodT,tonic)||raw; }catch(err){ console.warn(err); }
+    try{ await idbPut(cls+'|'+b.img, blob); e.hasRec=true; dexSaveLS(); }catch(err){} }
 }
+
+// ---- 歌聲精華：挑唱得最準的 10 秒，加上殘響和森林魔法配樂 ----
+function bgmTonic(){
+  if(M==='song' && S.notes){ const L=S.notes.filter(x=>!x.rest); if(L.length) return notePc(L[L.length-1].n); }
+  return 0;
+}
+function makeIR(ac,sec,decay){ const n=Math.floor(ac.sampleRate*sec), b=ac.createBuffer(2,n,ac.sampleRate);
+  for(let c=0;c<2;c++){ const d=b.getChannelData(c); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay); } return b; }
+function wavBlob(buf){
+  const ch=buf.numberOfChannels, n=buf.length, sr=buf.sampleRate, dv=new DataView(new ArrayBuffer(44+n*ch*2));
+  const ws=(o,t)=>{ for(let i=0;i<t.length;i++) dv.setUint8(o+i,t.charCodeAt(i)); };
+  ws(0,'RIFF'); dv.setUint32(4,36+n*ch*2,true); ws(8,'WAVE'); ws(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,ch,true);
+  dv.setUint32(24,sr,true); dv.setUint32(28,sr*ch*2,true); dv.setUint16(32,ch*2,true); dv.setUint16(34,16,true); ws(36,'data'); dv.setUint32(40,n*ch*2,true);
+  const data=[...Array(ch)].map((_,c)=>buf.getChannelData(c)); let o=44;
+  for(let i=0;i<n;i++) for(let c=0;c<ch;c++){ const v=Math.max(-1,Math.min(1,data[c][i])); dv.setInt16(o,v<0?v*0x8000:v*0x7fff,true); o+=2; }
+  return new Blob([dv],{type:'audio/wav'});
+}
+async function makeHighlight(raw, goodT, tonic){
+  ensureAC();
+  const src=await actx.decodeAudioData(await raw.arrayBuffer());
+  const LEN=10, total=src.duration;
+  // 找出「唱準次數最多」的 10 秒
+  let start=Math.max(0,total-LEN);
+  if(goodT.length){ let best=-1; for(let st=0; st<=Math.max(0,total-LEN); st+=0.5){ const c=goodT.filter(t=>t>=st && t<st+LEN).length; if(c>best){ best=c; start=st; } } }
+  const dur=Math.min(LEN,total-start), sr=32000, OUT=dur+1.8;
+  // 先量音量，讓每段錄音一樣大聲
+  const d0=src.getChannelData(0), i0=Math.floor(start*src.sampleRate), i1=Math.floor((start+dur)*src.sampleRate);
+  let sum=0, cnt=0; for(let i=i0;i<i1;i+=4){ sum+=d0[i]*d0[i]; cnt++; }
+  const rms=Math.sqrt(sum/Math.max(1,cnt))||0.01, vg=Math.min(12, 0.16/rms);
+  const oc=new OfflineAudioContext(2, Math.ceil(OUT*sr), sr);
+  const master=oc.createGain(); master.connect(oc.destination);
+  const comp=oc.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.2; comp.connect(master);
+  const rev=oc.createConvolver(); rev.buffer=makeIR(oc,2.6,2.6); const wet=oc.createGain(); wet.gain.value=.32; rev.connect(wet).connect(comp);
+  // 歌聲：去低頻、加一點亮度、淡入淡出
+  const v=oc.createBufferSource(); v.buffer=src;
+  const hp=oc.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=130;
+  const pk=oc.createBiquadFilter(); pk.type='peaking'; pk.frequency.value=3200; pk.gain.value=3; pk.Q.value=.8;
+  const vgN=oc.createGain(); vgN.gain.setValueAtTime(0,0); vgN.gain.linearRampToValueAtTime(vg,.25); vgN.gain.setValueAtTime(vg,Math.max(.3,dur-.8)); vgN.gain.linearRampToValueAtTime(0,dur);
+  v.connect(hp).connect(pk).connect(vgN); vgN.connect(comp); vgN.connect(rev);
+  v.start(0,start,dur);
+  // 森林魔法配樂：歌曲主音的柔和和弦墊＋五聲音階的星光鈴聲
+  const f0=130.81*Math.pow(2,tonic/12), bgm=oc.createGain(); bgm.gain.setValueAtTime(0,0); bgm.gain.linearRampToValueAtTime(1,1.2); bgm.gain.setValueAtTime(1,OUT-2); bgm.gain.linearRampToValueAtTime(0,OUT);
+  const lp=oc.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400; bgm.connect(lp); lp.connect(comp); lp.connect(rev);
+  [[1,.05],[1.5,.035],[2,.03],[2.5198,.018],[3,.015]].forEach(([m,g],k)=>{ [0,1].forEach(det=>{
+    const o=oc.createOscillator(); o.type=k%2?'triangle':'sine'; o.frequency.value=f0*m*(det?1.004:0.997);
+    const gg=oc.createGain(); gg.gain.value=g; const lfo=oc.createOscillator(), lg=oc.createGain(); lfo.frequency.value=.15+k*.04; lg.gain.value=g*.4; lfo.connect(lg).connect(gg.gain);
+    o.connect(gg).connect(bgm); o.start(0); lfo.start(0); o.stop(OUT); lfo.stop(OUT); }); });
+  const pent=[0,2,4,7,9,12,14,16];
+  for(let t=0.6; t<OUT-1.5; t+=0.45+Math.random()*0.55){
+    const f=f0*4*Math.pow(2,pent[Math.floor(Math.random()*pent.length)]/12), o=oc.createOscillator(), g=oc.createGain();
+    o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.035,t+.01); g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
+    o.connect(g).connect(bgm); o.start(t); o.stop(t+1.3); }
+  const out=await oc.startRendering();
+  let pkv=0; for(let c=0;c<2;c++){ const d=out.getChannelData(c); for(let i=0;i<d.length;i++) pkv=Math.max(pkv,Math.abs(d[i])); }
+  const norm=pkv>0?0.89/pkv:1; for(let c=0;c<2;c++){ const d=out.getChannelData(c); for(let i=0;i<d.length;i++) d[i]*=norm; }
+  return wavBlob(out);
+}
+
+/* 首頁 → 遊戲：鏡頭衝進森林 */
+(function(){
+  const sb=$('startBtn'), orig=sb.onclick;
+  sb.onclick=async function(ev){
+    if(document.body.classList.contains('zoomGo')) return;
+    document.body.classList.add('zoomGo');
+    await new Promise(r=>setTimeout(r,650));
+    try{ await orig.call(this,ev); } finally { setTimeout(()=>document.body.classList.remove('zoomGo'),200); }
+  };
+})();
 // ---- 班級 ----
 function renderCls(){
   const opts=Object.keys(DEX.classes).map(n=>`<option ${n===DEX.cur?'selected':''}>${n.replace(/</g,'&lt;')}</option>`).join('');
@@ -2248,47 +2413,113 @@ $('clsSel').onchange=e=>setCls(e.target.value);
 $('dexCls').onchange=e=>setCls(e.target.value);
 $('clsAdd').onclick=()=>{ const n=(prompt('新班級的名稱（例如：三年1班）')||'').trim().slice(0,20); if(!n) return; if(!DEX.classes[n]) DEX.classes[n]={}; setCls(n); };
 renderCls();
-// ---- 每隻神獸的聲音 ----
-function beastSound(b){
-  ensureAC(); const ac=actx, out=demoBus||ac.destination, t=ac.currentTime+0.03;
-  const note=(f,st,dur,type='sine',vol=.25,o2={})=>{
-    const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t+st);
-    if(o2.glide) o.frequency.exponentialRampToValueAtTime(o2.glide,t+st+dur);
-    if(o2.vib){ const l=ac.createOscillator(), lg=ac.createGain(); l.frequency.value=5.5; lg.gain.value=f*0.012; l.connect(lg).connect(o.frequency); l.start(t+st); l.stop(t+st+dur+.1); }
+// ---- 每隻神獸的樂器 ----
+function inst(img, f, when, dur, vol=1){
+  ensureAC(); const ac=actx, out=ensBus||demoBus||ac.destination, t=when;
+  const tone=(fr,type,v,o2={})=>{
+    const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(fr,t);
+    if(o2.glide) o.frequency.exponentialRampToValueAtTime(o2.glide,t+(o2.gt||dur));
+    if(o2.vib){ const l=ac.createOscillator(), lg=ac.createGain(); l.frequency.value=5.5; lg.gain.value=fr*0.012; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t+dur+.2); }
     let node=o; if(o2.lp){ const fl=ac.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=o2.lp; o.connect(fl); node=fl; }
-    node.connect(g).connect(out);
-    const a=o2.att??0.02; g.gain.setValueAtTime(0.0001,t+st); g.gain.exponentialRampToValueAtTime(vol,t+st+a); g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);
-    o.start(t+st); o.stop(t+st+dur+0.05);
+    node.connect(g).connect(out); o.start(t);
+    const a=o2.att??0.015, rel=o2.rel??dur;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v*vol,t+a);
+    if(o2.sus){ g.gain.setValueAtTime(v*vol,t+Math.max(a,dur-0.08)); g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.12); o.stop(t+dur+0.2); }
+    else { g.gain.exponentialRampToValueAtTime(0.0001,t+rel); o.stop(t+rel+0.05); }
   };
-  const noise=(st,dur,vol=.3,hp=4000)=>{
-    const n=ac.createBuffer(1,Math.floor(ac.sampleRate*dur),ac.sampleRate), d=n.getChannelData(0);
-    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
-    const sN=ac.createBufferSource(); sN.buffer=n; const fl=ac.createBiquadFilter(); fl.type='highpass'; fl.frequency.value=hp; const g=ac.createGain(); g.gain.value=vol;
-    sN.connect(fl).connect(g).connect(out); sN.start(t+st);
+  const noise=(d,v,hp)=>{
+    const n=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate), x=n.getChannelData(0);
+    for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,3);
+    const sN=ac.createBufferSource(); sN.buffer=n; const fl=ac.createBiquadFilter(); fl.type='highpass'; fl.frequency.value=hp; const g=ac.createGain(); g.gain.value=v*vol;
+    sN.connect(fl).connect(g).connect(out); sN.start(t);
   };
-  switch(b.img){
-    case 1: [523,659,784,1047].forEach((f,i)=>note(f,i*.18,.32,'sine',.25,{vib:1,att:.04})); break;                 // 直笛
-    case 2: [392,523,659,784].forEach((f,i)=>note(f,i*.13,i===3?.55:.14,'sawtooth',.13,{lp:2400})); break;          // 小號
-    case 3: [1047,1319,1568,2093].forEach((f,i)=>note(f,i*.09,.4,'triangle',.18)); break;                           // 高音
-    case 4: [0,.15,.3,.38,.46].forEach(st=>noise(st,.2,.35,5000)); break;                                           // 鈴鼓
-    case 5: note(659,0,.55,'sawtooth',.1,{lp:1800,vib:1,att:.12}); note(784,.45,.8,'sawtooth',.1,{lp:1800,vib:1,att:.12}); break;   // 小提琴
-    case 6: [1568,1319,1760,2093,2637].forEach((f,i)=>note(f,i*.1,.7,'sine',.14)); break;                            // 音樂盒
-    case 7: [523,587,659,698,784,880,988,1047].forEach((f,i)=>{ note(f,i*.07,.45,'sine',.16); note(f*4,i*.07,.12,'sine',.04); }); break;   // 鐵琴
-    case 8: [0,.22,.44,.55].forEach(st=>{ note(150,st,.2,'sine',.55,{glide:60,att:.005}); noise(st,.1,.25,1500); }); break;   // 小鼓
-    case 9: [392,494,587,740,880,1175,1480].forEach((f,i)=>note(f,i*.06,.9,'triangle',.12)); break;                 // 豎琴
-    default: [0,.16,.32].forEach(st=>note(2400,st,.1,'sine',.18,{glide:3400,att:.005}));                             // 小雞
+  switch(img){
+    case 1: tone(f,'sine',.24,{vib:1,att:.04,sus:1}); tone(f*2,'sine',.03,{att:.04,sus:1}); break;                 // 直笛
+    case 2: tone(f,'sawtooth',.11,{lp:2400,att:.03,sus:1}); break;                                                     // 小號
+    case 3: tone(f*2,'triangle',.16,{rel:Math.max(.4,dur)}); tone(f*4,'sine',.03,{rel:.25}); break;                    // 高音
+    case 4: noise(.18,.3,5000); break;                                                                                 // 鈴鼓
+    case 5: tone(f,'sawtooth',.09,{lp:1800,vib:1,att:.08,sus:1}); break;                                               // 小提琴
+    case 6: tone(f*2,'sine',.14,{rel:.9}); tone(f*4,'sine',.025,{rel:.3}); break;                                      // 音樂盒
+    case 7: tone(f,'sine',.17,{rel:.55}); tone(f*4,'sine',.04,{rel:.12}); break;                                       // 鐵琴
+    case 8: tone(150,'sine',.5,{glide:55,gt:.18,att:.004,rel:.25}); noise(.1,.22,1500); break;                       // 小鼓
+    case 9: tone(f,'triangle',.12,{rel:1.2}); break;                                                                   // 豎琴
+    case 10: tone(f*2,'sine',.13,{att:.01,sus:1}); tone(f*2*1.005,'sine',.05,{sus:1}); break;                          // 短笛
+    case 0: tone(f,'sine',.05,{att:.25,sus:1,lp:900}); break;                                                          // 柔和墊音
   }
+}
+function beastSound(b){
+  ensureAC(); const t=actx.currentTime+0.03, I=(f,st,d)=>inst(b.img,f,t+st,d);
+  switch(b.img){
+    case 1: [523,659,784,1047].forEach((f,i)=>I(f,i*.18,.28)); break;
+    case 2: [392,523,659,784].forEach((f,i)=>I(f,i*.13,i===3?.55:.12)); break;
+    case 3: [523,659,784,1047].forEach((f,i)=>I(f,i*.09,.35)); break;
+    case 4: [0,.15,.3,.38,.46].forEach(st=>I(0,st,.2)); break;
+    case 5: I(659,0,.5); I(784,.45,.8); break;
+    case 6: [784,659,880,1047,1319].forEach((f,i)=>I(f,i*.1,.6)); break;
+    case 7: [523,587,659,698,784,880,988,1047].forEach((f,i)=>I(f,i*.07,.4)); break;
+    case 8: [0,.22,.44,.55].forEach(st=>I(0,st,.2)); break;
+    case 9: [392,494,587,740,880,1175,1480].forEach((f,i)=>I(f,i*.06,.9)); break;
+    default: [0,.16,.32].forEach(st=>inst(10,1200,t+st,.1));
+  }
+}
+// ---- 章節與森林大合奏 ----
+const CHAPTERS=[{name:'第一章・晨光樂器林',ids:[0,1,2,3]},{name:'第二章・琴弦星光谷',ids:[4,5,6]},{name:'第三章・彩虹節奏原',ids:[7,8,9]}];
+const chapOf=i=>CHAPTERS.findIndex(c=>c.ids.includes(i));
+const chapDone=ci=>{ const C=dexCls(); return CHAPTERS[ci].ids.every(i=>C[BEASTS[i].img]); };
+// 森林大合奏（C 大調、8 小節）
+const ENS_MEL=[[0,1],[4,1],[7,1],[4,1], [5,1],[9,1],[7,2], [4,1],[7,1],[12,1],[7,1], [9,1],[7,1],[4,2],
+               [5,1],[4,1],[2,1],[4,1], [7,1],[5,1],[4,1],[2,1], [4,1],[2,1],[0,1],[2,1], [0,4]];
+const ENS_CH=[[0,4,7],[5,9,12],[0,4,7],[5,9,12],[5,9,12],[0,4,7],[7,11,14],[0,4,7]];
+let ensTimers=[], ensBus=null, curEns=null;
+function stopEnsemble(){ ensTimers.forEach(clearTimeout); ensTimers=[]; $('ensOv').classList.remove('show'); if(curEns){ try{ curEns.gain.setTargetAtTime(0,actx.currentTime,.05); const c=curEns; setTimeout(()=>c.disconnect(),300); }catch(e){} curEns=null; } }
+function playEnsemble(ci){
+  stopMine(); stopEnsemble(); ensureAC();
+  ensBus=actx.createGain(); ensBus.connect(demoBus||actx.destination); curEns=ensBus;
+  const ch=CHAPTERS[ci], bs=ch.ids.map(i=>BEASTS[i]);
+  $('ensTitle').textContent=`🪄 森林大合奏・${ch.name.split('・')[1]}`;
+  $('ensRow').innerHTML=bs.map(b=>`<div class="ensCard" data-img="${b.img}">${beastImg(b)}<span>${b.badge} ${shortName(b)}</span></div>`).join('');
+  $('ensOv').classList.add('show');
+  const beat=60/116, t0=actx.currentTime+0.6, Hz=s=>523.25*Math.pow(2,s/12), low=s=>261.63*Math.pow(2,s/12);
+  const card=img=>$('ensRow').querySelector(`[data-img="${img}"]`);
+  const flash=(img,at)=>ensTimers.push(setTimeout(()=>{ const c=card(img); if(!c) return; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); }, (at-actx.currentTime)*1000));
+  const ids=bs.map(b=>b.img);
+  const perc=ids.filter(i=>i===4||i===8), arp=ids.includes(9)?9:(ids.includes(7)?7:null);
+  let mel=ids.filter(i=>!perc.includes(i) && i!==arp); if(!mel.length) mel=[arp];
+  // 旋律：每個人輪流唱兩小節，最後兩小節大家一起
+  let pos=0;
+  ENS_MEL.forEach(([s,d])=>{ const bar=Math.floor(pos/4), at=t0+pos*beat;
+    const who = bar>=6 ? mel : [mel[Math.floor(bar/2)%mel.length]];
+    who.forEach((img,k)=>{ inst(img, Hz(s)*(k%2&&who.length>1?0.5:1), at, d*beat*0.92, who.length>1?0.8:1); flash(img,at); });
+    pos+=d; });
+  // 伴奏：豎琴／鐵琴分解和弦，沒有就用柔和墊音
+  ENS_CH.forEach((c,bar)=>{ const at=t0+bar*4*beat;
+    if(arp){ for(let k=0;k<8;k++){ const s=c[[0,1,2,1,0,1,2,1][k]]; inst(arp, low(s), at+k*beat/2, beat*0.5, arp===7?.55:.8); if(k%2===0) flash(arp,at+k*beat/2); } }
+    else c.forEach(s=>inst(0, low(s), at, 4*beat*0.95));
+  });
+  // 節奏：小鼓 1、3 拍，鈴鼓 2、4 拍
+  for(let b2=0;b2<32;b2++){ const at=t0+b2*beat;
+    if(perc.includes(8) && b2%2===0){ inst(8,0,at,.2); flash(8,at); }
+    if(perc.includes(4) && b2%2===1){ inst(4,0,at,.2, .8); flash(4,at); }
+  }
+  ensBus=null;
+  const end=(t0+32*beat-actx.currentTime)*1000;
+  ensTimers.push(setTimeout(()=>{ $('ensRow').querySelectorAll('.ensCard').forEach(c=>c.classList.add('finale')); chime(); burst($('ensRow'),40); }, end));
+  ensTimers.push(setTimeout(()=>{ $('ensStop').textContent='✨ 太棒了！關閉'; }, end+300));
+  $('ensStop').textContent='⏹ 停止合奏';
 }
 // ---- 翻頁 ----
 let dexI=0, mine=null;
 const shortName=b=>b.n.split('・').pop();
-function stopMine(){ if(mine){ mine.pause(); URL.revokeObjectURL(mine.src); mine=null; } const pb=$('playMine'); if(pb){ pb.classList.remove('on'); pb.textContent='▶ 播放我們的治癒歌聲'; } }
+function stopMine(){ if(mine){ mine.pause(); URL.revokeObjectURL(mine.src); mine=null; } const pb=$('playMine'); if(pb){ pb.classList.remove('on'); pb.textContent='▶ 播放我們的治癒歌聲（精華 10 秒）'; } }
 function openDex(){ stopMine(); renderCls(); const C=dexCls(); const f=BEASTS.findIndex(b=>C[b.img]); dexI=Math.max(0,f); renderDex(); show('dex'); }
 function renderDex(turn){
   stopMine();
   const b=BEASTS[dexI], C=dexCls(), e=C[b.img], got=!!e;
-  $('dexPage').textContent=`頁面：${dexI+1} / ${BEASTS.length}`;
-  const art=$('dexArt'); art.innerHTML=beastImg(b); art.classList.toggle('locked',!got);
+  const ci=chapOf(dexI), CH=CHAPTERS[ci];
+  $('dexPage').textContent=`頁面：${ci+1} / ${CHAPTERS.length}`;
+  $('dexChap').textContent=`${CH.name}　（${CH.ids.indexOf(dexI)+1} / ${CH.ids.length}）`;
+  const done=chapDone(ci), wand=$('ensBtn'); wand.style.display=done?'':'none'; if(done && !wand._shown){ wand._shown=true; } wand.onclick=()=>playEnsemble(ci);
+  const art=$('dexArt'); art.innerHTML=`<div class="artWrap">${beastImg(b)}</div>`; art.classList.toggle('locked',!got);
   $('dexTap').style.visibility=got?'visible':'hidden';
   $('dexName').textContent = got ? b.n : '？？？';
   $('dexAttr').textContent = got ? b.attr : '？？？';
@@ -2302,7 +2533,7 @@ function renderDex(turn){
       <div class="rec"><span class="pill">${e.choir?'穩定度':'音準'} <big>${e.pitch??'—'}${e.pitch!=null?'%':''}</big></span>
         <span class="pill">節奏 <big>${e.rhythm??'—'}${e.rhythm!=null?'%':''}</big></span>
         <span class="pill">${'⭐'.repeat(e.stars||0)}</span><span class="pill">治好 ${e.count} 次</span></div>
-      <button class="playMine" id="playMine" ${e.hasRec?'':'disabled'}>${e.hasRec?'▶ 播放我們的治癒歌聲':'（這次沒有錄到聲音）'}</button>
+      <button class="playMine" id="playMine" ${e.hasRec?'':'disabled'}>${e.hasRec?'▶ 播放我們的治癒歌聲（精華 10 秒）':'（這次沒有錄到聲音）'}</button>
       <div class="trailBox"><canvas id="trailCv"></canvas><span class="tcap">當時的聲音軌跡　✨金色＝唱準</span></div>
       <div id="badgeArea">${e.badge ? medalHTML(b,false) : '<button class="badgeBtn" id="badgeBtn">✦ 收藏專屬治癒徽章</button>'}</div>
       <div style="font-size:14px;opacity:.6">第一次治好：${d.getMonth()+1}/${d.getDate()}</div>`;
@@ -2310,7 +2541,9 @@ function renderDex(turn){
     if(e.hasRec) $('playMine').onclick=playMine;
     if(!e.badge) $('badgeBtn').onclick=()=>{ e.badge=true; dexSaveLS(); $('badgeArea').innerHTML=medalHTML(b,true); chime(); setTimeout(()=>burst($('badgeArea'),24),80); };
   }
-  $('dexIdx').innerHTML=BEASTS.map((x,i)=>{ const g=!!C[x.img]; return `<button class="${g?'':'lock'} ${i===dexI?'cur':''}" data-i="${i}">${beastImg(x)}<span>${g?(C[x.img].badge?x.badge+' ':'')+shortName(x):'未知'}</span></button>`; }).join('');
+  $('dexIdx').innerHTML=CHAPTERS.map((ch,k)=>{ const n=ch.ids.filter(i=>C[BEASTS[i].img]).length;
+    return `<div class="idxChap ${k===ci?'cur':''}"><div class="idxChapName">${chapDone(k)?'🪄 ':''}${ch.name.split('・')[0]} <small>${n}/${ch.ids.length}</small></div><div class="idxBtns">`+
+      ch.ids.map(i=>{ const x=BEASTS[i], g=!!C[x.img]; return `<button class="${g?'':'lock'} ${i===dexI?'cur':''}" data-i="${i}">${beastImg(x)}<span>${g?(C[x.img].badge?x.badge+' ':'')+shortName(x):'未知'}</span></button>`; }).join('')+'</div></div>'; }).join('');
   $('dexIdx').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{ dexI=+bt.dataset.i; renderDex(true); });
   const cur=$('dexIdx').querySelector('.cur'); if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
   $('dexCount').textContent=`已收集 ${BEASTS.filter(x=>C[x.img]).length} / ${BEASTS.length}`;
@@ -2338,13 +2571,19 @@ async function playMine(){
   const pb=$('playMine'); pb.classList.add('on'); pb.textContent='⏹ 停止播放';
 }
 $('dexArt').onclick=()=>{ const b=BEASTS[dexI]; if(!dexCls()[b.img]){ toast('🔒 先治好牠，才聽得到牠的聲音喔'); return; }
-  beastSound(b); const a=$('dexArt'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing'); burst(a,12); };
+  beastSound(b); const a=$('dexArt'), w=a.querySelector('.artWrap'); w.classList.remove('happy'); void w.offsetWidth; w.classList.add('happy');
+  const r=w.getBoundingClientRect();
+  for(let k=0;k<9;k++){ const e=document.createElement('div'); e.className='joyP'; e.textContent=['♪','♫','💖','✨',b.badge][k%5];
+    e.style.left=(r.left+r.width*(.2+Math.random()*.6))+'px'; e.style.top=(r.top+r.height*.35)+'px';
+    e.style.setProperty('--dx',(Math.random()-.5)*220+'px'); e.style.setProperty('--dy',-(120+Math.random()*140)+'px'); e.style.animationDelay=(k*.05)+'s';
+    document.body.appendChild(e); setTimeout(()=>e.remove(),1600); } };
+$('ensStop').onclick=stopEnsemble;
 $('dexPrev').onclick=()=>{ dexI=(dexI-1+BEASTS.length)%BEASTS.length; renderDex(true); };
 $('dexNext').onclick=()=>{ dexI=(dexI+1)%BEASTS.length; renderDex(true); };
-$('dexBack').onclick=()=>{ stopMine(); show('setup'); };
+$('dexBack').onclick=()=>{ stopMine(); stopEnsemble(); show('setup'); };
 $('dexOpen').onclick=openDex;
 $('endDex').onclick=()=>{ $('endOv').classList.remove('show'); openDex(); };
-addEventListener('keydown',e=>{ if(!$('dex').classList.contains('show')) return;
+addEventListener('keydown',e=>{ if(!$('dex').classList.contains('show')) return; if($('ensOv').classList.contains('show')){ if(e.key==='Escape') stopEnsemble(); return; }
   if(e.key==='ArrowLeft') $('dexPrev').click(); else if(e.key==='ArrowRight') $('dexNext').click(); else if(e.key==='Escape') $('dexBack').click(); });
 addEventListener('resize',()=>{ if($('dex').classList.contains('show')){ const e=dexCls()[BEASTS[dexI].img]; if(e) drawTrail(e); } });
 

@@ -638,9 +638,29 @@ select option,select optgroup{color:#111!important;background:#fff!important}
 @keyframes tlBob{0%,100%{transform:translateY(0) scale(1) rotate(0)}25%{transform:translateY(-.14em) scale(1.08) rotate(-4deg)}50%{transform:translateY(0) scale(.96)}75%{transform:translateY(.04em) scale(1.03) rotate(3deg)}}
 @media (max-height:820px){ #setup h1.bigTitle{font-size:clamp(40px,7.5vh,80px)} }
 @media (prefers-reduced-motion:reduce){ #setup h1.bigTitle .tl{animation:none} }
+
+/* 首頁：先看背景，點齒輪才展開設定 */
+body.setupClosed #setup .panel{display:none}
+body:not(.setupClosed) #setup .launcher{display:none}
+#setup .panel{animation:panelOpen .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes panelOpen{0%{opacity:0;transform:scale(.6) translateY(-30px)}100%{opacity:1;transform:none}}
+.pClose{position:absolute;right:14px;top:10px;z-index:4;font:inherit;font-size:14px;font-weight:800;color:#fff;cursor:pointer;border-radius:999px;padding:4px 14px}
+.launcher{display:flex;flex-direction:column;align-items:center;gap:2.2vh;margin-top:auto;margin-bottom:6vh}
+.lStart{font:inherit;font-family:'Huninn','Noto Sans TC',sans-serif;font-size:clamp(28px,4.6vh,46px);color:#4a1d00;cursor:pointer;border:none;border-radius:999px;padding:.35em 1.4em;
+  background:linear-gradient(180deg,#fff1b8,#ffc94a);box-shadow:0 6px 0 #b7791f,0 0 30px #ffd36baa;animation:lsPulse 1.8s ease-in-out infinite}
+.lStart:hover{transform:translateY(-2px)} .lStart:active{transform:translateY(4px);box-shadow:0 2px 0 #b7791f}
+@keyframes lsPulse{50%{box-shadow:0 6px 0 #b7791f,0 0 48px #ffe9a8}}
+.lGear{font:inherit;display:flex;align-items:center;gap:10px;font-size:clamp(17px,2.4vh,22px);font-weight:800;color:#fff;cursor:pointer;border-radius:999px;padding:8px 22px 8px 10px;
+  background:var(--gl);border:1.5px solid var(--glB);box-shadow:var(--glSh);backdrop-filter:blur(10px)}
+.lGear .gi{display:inline-flex;width:2em;height:2em;align-items:center;justify-content:center;border-radius:50%;background:#ffffff22;animation:gearSpin 6s linear infinite}
+.lGear:hover .gi{animation-duration:1.2s}
+@keyframes gearSpin{to{transform:rotate(360deg)}}
+.lSum{font-size:clamp(13px,1.8vh,16px);opacity:.85;background:#0006;padding:3px 14px;border-radius:999px;text-align:center}
+body.opening #setup>.launcher:not(.landed){opacity:0;translate:0 50px}
+#setup>.launcher{transition:translate 1s cubic-bezier(.2,1.2,.4,1),opacity .9s}
 </style>
 </head>
-<body><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
+<body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
 <div class="stars"></div>
 
 <!-- ========== SETUP ========== -->
@@ -650,7 +670,13 @@ select option,select optgroup{color:#111!important;background:#fff!important}
   <h1 class="bigTitle" aria-label="歌聲靈獸治癒所"><span class="tl" style="--i:0">🎵</span> <span class="tl" style="--i:2">歌</span><span class="tl" style="--i:3">聲</span><span class="tl" style="--i:4">靈</span><span class="tl" style="--i:5">獸</span><span class="tl" style="--i:6">治</span><span class="tl" style="--i:7">癒</span><span class="tl" style="--i:8">所</span> <span class="tl" style="--i:10">🎵</span></h1>
   <div class="sub">森林裡的靈獸受傷了！用全班的歌聲收集能量，把牠們治好吧！</div>
   <button class="dexBtn" id="dexOpen" type="button">📖 靈獸圖鑑</button>
+  <div class="launcher" id="launcher">
+    <button class="lStart" id="lStart" type="button">▶ 開始治療</button>
+    <button class="lGear" id="lGear" type="button" title="打開遊戲設定"><span class="gi">⚙️</span><span>遊戲設定</span></button>
+    <div class="lSum" id="lSum"></div>
+  </div>
   <div class="panel">
+    <button class="pClose" id="pClose" type="button">▲ 收起設定</button>
     <div class="row"><div class="label">班級</div>
       <select id="clsSel" class="sel"></select>
       <button class="smallbtn" id="clsAdd" type="button">＋ 新增班級</button>
@@ -2483,6 +2509,20 @@ async function makeHighlight(raw, goodT, tonic){
   return wavBlob(out);
 }
 
+
+/* 首頁收合設定 */
+(function(){
+  const B=document.body;
+  const sum=()=>{ const pick=lab=>{ const r=[...document.querySelectorAll('#setup .panel .row')].find(r=>{const l=r.querySelector('.label');return l&&l.textContent.trim()===lab&&getComputedStyle(r).display!=='none';});
+      const o=r&&r.querySelector('.opt.on'); return o?(o.childNodes[0].textContent||o.textContent).replace(/[🎤🎯🎼]/gu,'').trim():''; };
+    const c=(document.getElementById('clsSel')||{}).value;
+    $('lSum').textContent=[c,pick('遊戲模式'),pick('治療時間'),pick('分組對抗'),pick('靈獸數量')].filter(Boolean).join('・'); };
+  $('lGear').onclick=()=>{ B.classList.remove('setupClosed'); };
+  $('pClose').onclick=()=>{ B.classList.add('setupClosed'); sum(); };
+  $('lStart').onclick=()=>$('startBtn').click();
+  document.querySelector('#setup .panel').addEventListener('click',()=>setTimeout(sum,0));
+  setTimeout(sum,0); $('clsSel').addEventListener('change',()=>setTimeout(sum,0));
+})();
 /* 首頁 → 遊戲：鏡頭衝進森林 */
 (function(){
   const sb=$('startBtn'), orig=sb.onclick;
@@ -2717,12 +2757,12 @@ running=true; last=performance.now(); requestAnimationFrame(loop);
   imgs.forEach((im,i)=>at(1300+i*450,()=>{im.classList.add('popped');sparkle(im);try{im.animate([{scale:'1'},{scale:'1.15'},{scale:'.97'},{scale:'1'}],{duration:850,easing:'ease-out'})}catch(e){}}));
   const t0=1300+imgs.length*450+300;
   at(t0,()=>document.querySelector('#setup>h1').classList.add('landed'));
-  at(t0+900,()=>document.querySelectorAll('#setup>.sub,#setup>.pageBack,#setup>.dexBtn').forEach(e=>e.classList.add('landed')));
+  at(t0+900,()=>document.querySelectorAll('#setup>.sub,#setup>.pageBack,#setup>.dexBtn,#setup>.launcher').forEach(e=>e.classList.add('landed')));
   at(t0+1400,()=>document.querySelector('#setup>.panel').classList.add('landed'));
   at(t0+2600,finish);
   function finish(){
     timers.forEach(clearTimeout);
-    document.querySelectorAll('#bgScene img,#setup>h1,#setup>.sub,#setup>.panel,#setup>.pageBack,#setup>.dexBtn').forEach(e=>e.classList.remove('popped','landed'));
+    document.querySelectorAll('#bgScene img,#setup>h1,#setup>.sub,#setup>.panel,#setup>.pageBack,#setup>.dexBtn,#setup>.launcher').forEach(e=>e.classList.remove('popped','landed'));
     B.classList.remove('opening');
     removeEventListener('pointerdown',skip,true); removeEventListener('keydown',skip,true);
   }

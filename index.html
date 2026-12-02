@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>歌聲靈獸治癒所</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg1:#0f1a3a; --bg2:#2a1f5c; --gold:#ffd36b; --good:#4ade80; --warn:#facc15; --bad:#f87171;
@@ -628,6 +628,16 @@ select option,select optgroup{color:#111!important;background:#fff!important}
 
 .poseSwap,.dexArt img.poseSwap{animation:poseSwap .36s ease-in-out!important}
 @keyframes poseSwap{0%{filter:brightness(1)}45%{filter:brightness(1.9) saturate(.6) drop-shadow(0 0 16px #fff);transform:scale(.94,1.05)}100%{filter:brightness(1)}}
+
+/* 首頁大標題：圓體、每個字輪流上下跳、前後晃 */
+#setup h1.bigTitle{background:none;-webkit-background-clip:border-box;background-clip:border-box;font-family:'Huninn','Noto Sans TC',system-ui,sans-serif;font-weight:400;font-size:clamp(44px,7.4vw,104px);letter-spacing:.04em;line-height:1.15;margin:.05em 0 .1em;
+  color:#fff;-webkit-text-stroke:2px #6d28d9;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #4c1d95) drop-shadow(0 0 22px rgba(255,255,255,.75));white-space:nowrap}
+#setup h1.bigTitle .tl{display:inline-block;animation:tlBob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.13s);transform-origin:50% 90%}
+#setup h1.bigTitle .tl:nth-child(4n+1){color:#fff7c2} #setup h1.bigTitle .tl:nth-child(4n+2){color:#ffe0f0}
+#setup h1.bigTitle .tl:nth-child(4n+3){color:#d9f7ff} #setup h1.bigTitle .tl:nth-child(4n){color:#e7ffd9}
+@keyframes tlBob{0%,100%{transform:translateY(0) scale(1) rotate(0)}25%{transform:translateY(-.14em) scale(1.08) rotate(-4deg)}50%{transform:translateY(0) scale(.96)}75%{transform:translateY(.04em) scale(1.03) rotate(3deg)}}
+@media (max-height:820px){ #setup h1.bigTitle{font-size:clamp(40px,7.5vh,80px)} }
+@media (prefers-reduced-motion:reduce){ #setup h1.bigTitle .tl{animation:none} }
 </style>
 </head>
 <body><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -637,7 +647,7 @@ select option,select optgroup{color:#111!important;background:#fff!important}
 <div id="bgScene" aria-hidden="true"><img class="owl" src="bganim/owl.webp" alt=""><img class="dragon" src="bganim/dragon.webp" alt=""><img class="cat" src="bganim/cat.webp" alt=""><img class="deer" src="bganim/deer.webp" alt=""><img class="unicorn" src="bganim/unicorn.webp" alt=""><img class="penguin" src="bganim/penguin.webp" alt=""><img class="whitefox" src="bganim/whitefox.webp" alt=""><img class="orangefox" src="bganim/orangefox.webp" alt=""></div>
 <section id="setup" class="screen show">
   <button class="pageBack" id="pageBack" type="button" title="回上一頁">⬅ 回上一頁</button>
-  <h1>🎵 歌聲靈獸治癒所 🎵</h1>
+  <h1 class="bigTitle" aria-label="歌聲靈獸治癒所"><span class="tl" style="--i:0">🎵</span> <span class="tl" style="--i:2">歌</span><span class="tl" style="--i:3">聲</span><span class="tl" style="--i:4">靈</span><span class="tl" style="--i:5">獸</span><span class="tl" style="--i:6">治</span><span class="tl" style="--i:7">癒</span><span class="tl" style="--i:8">所</span> <span class="tl" style="--i:10">🎵</span></h1>
   <div class="sub">森林裡的靈獸受傷了！用全班的歌聲收集能量，把牠們治好吧！</div>
   <button class="dexBtn" id="dexOpen" type="button">📖 靈獸圖鑑</button>
   <div class="panel">

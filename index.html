@@ -625,6 +625,9 @@ select option,select optgroup{color:#111!important;background:#fff!important}
 .dvil{display:inline-flex;align-items:center;gap:8px} .dvil img{height:34px;filter:drop-shadow(0 0 4px #a855f7)}
 .dexArt img{max-height:46vh;border-radius:22px}
 .idxRow button img{height:clamp(30px,4.6vh,46px)}
+
+.poseSwap,.dexArt img.poseSwap{animation:poseSwap .36s ease-in-out!important}
+@keyframes poseSwap{0%{filter:brightness(1)}45%{filter:brightness(1.9) saturate(.6) drop-shadow(0 0 16px #fff);transform:scale(.94,1.05)}100%{filter:brightness(1)}}
 </style>
 </head>
 <body><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -1003,18 +1006,12 @@ const VILLAINS={
   raven   :{n:'墨鴉・渡鴉書記', short:'墨鴉', did:'把樂譜撕碎藏起來了'}};
 const vilImg=(v,cls='')=>`<img class="${cls}" src="villains/${v}.webp" alt="${VILLAINS[v]?VILLAINS[v].short:'魔王'}" draggable="false">`;
 const BEASTS = [
-  {img:101, realm:0, inst:1, vil:'panther', attr:'木管音色（直笛）', badge:'🦌', bname:'嫩芽徽章', t:'新芽鹿：鹿角上的新芽全都枯黃了', n:'森林靈獸・新芽鹿', s:'@V：鹿角上的新芽全都枯黃了…', thx:'新芽鹿鹿角又冒出嫩綠的新芽！'},
-  {img:102, realm:0, inst:6, vil:'boar', attr:'魔法音色（音樂盒）', badge:'🦊', bname:'藍鈴徽章', t:'藍花狐：背上的藍色小花都閉起來了', n:'森林靈獸・藍花狐', s:'@V：背上的藍色小花都閉起來了…', thx:'藍花狐藍花一朵一朵重新綻放！'},
-  {img:103, realm:0, inst:8, vil:'owl', attr:'節奏音色（小鼓）', badge:'🐻', bname:'苔球徽章', t:'苔苔熊：身上的青苔乾巴巴', n:'森林靈獸・苔苔熊', s:'@V：身上的青苔乾巴巴，蘑菇都垂頭了…', thx:'苔苔熊青苔又變得軟綿綿、蘑菇站直了！'},
-  {img:104, realm:0, inst:3, vil:'wolf', attr:'魔法高音（鈴鐺）', badge:'🐰', bname:'花冠徽章', t:'花冠兔：透明翅膀破了', n:'森林靈獸・花冠兔', s:'@V：透明翅膀破了，飛不起來…', thx:'花冠兔翅膀閃著金光，又能飛了！'},
-  {img:105, realm:0, inst:2, vil:'scorpion', attr:'銅管音色（小號）', badge:'🐉', bname:'葉尾徽章', t:'葉尾龍：尾巴上的藤蔓葉子掉光了', n:'森林靈獸・葉尾龍', s:'@V：尾巴上的藤蔓葉子掉光了…', thx:'葉尾龍尾巴長滿新葉，開心地捲成一圈！'},
-  {img:106, realm:0, inst:9, vil:'raven', attr:'風之音色（豎琴）', badge:'🦉', bname:'彩羽徽章', t:'彩羽梟：彩虹羽毛褪成灰色', n:'森林靈獸・彩羽梟', s:'@V：彩虹羽毛褪成灰色…', thx:'彩羽梟羽毛又亮出七彩的顏色！'},
-  {img:107, realm:0, inst:5, vil:'panther', attr:'弦樂音色（小提琴）', badge:'🦌', bname:'藤角徽章', t:'藤角鹿：藤蔓鹿角打結纏在一起', n:'森林靈獸・藤角鹿', s:'@V：藤蔓鹿角打結纏在一起…', thx:'藤角鹿鹿角重新長得又直又漂亮！'},
-  {img:108, realm:0, inst:7, vil:'boar', attr:'敲擊音色（鐵琴）', badge:'🦊', bname:'晶紋徽章', t:'晶紋狐：身上的金色花紋不亮了', n:'森林靈獸・晶紋狐', s:'@V：身上的金色花紋不亮了…', thx:'晶紋狐金色花紋閃閃發光！'},
-  {img:109, realm:0, inst:4, vil:'owl', attr:'敲擊音色（鈴鼓）', badge:'🐻', bname:'蘑菇徽章', t:'蘑菇熊：頭上的小蘑菇被凍得縮起來', n:'森林靈獸・蘑菇熊', s:'@V：頭上的小蘑菇被凍得縮起來…', thx:'蘑菇熊頭上的小蘑菇又撐開小傘！'},
-  {img:110, realm:0, inst:10, vil:'wolf', attr:'鳥鳴音色（短笛）', badge:'🐰', bname:'光翼徽章', t:'光翼兔：翅膀上的光點熄滅了', n:'森林靈獸・光翼兔', s:'@V：翅膀上的光點熄滅了…', thx:'光翼兔翅膀上的光點又一顆顆亮起來！'},
-  {img:111, realm:0, inst:1, vil:'scorpion', attr:'木管音色（直笛）', badge:'🐉', bname:'綠翼徽章', t:'綠翼龍：葉子翅膀捲起來打不開', n:'森林靈獸・綠翼龍', s:'@V：葉子翅膀捲起來打不開…', thx:'綠翼龍葉子翅膀完全張開！'},
-  {img:112, realm:0, inst:6, vil:'raven', attr:'魔法音色（音樂盒）', badge:'🦉', bname:'星眼徽章', t:'星眼梟：大眼睛裡的星光不見了', n:'森林靈獸・星眼梟', s:'@V：大眼睛裡的星光不見了…', thx:'星眼梟大眼睛裡又裝滿了星星！'},
+  {img:101, alt:107, realm:0, inst:1, vil:'panther', attr:'木管音色（直笛）', badge:'🦌', bname:'嫩芽徽章', t:'新芽鹿：鹿角上的新芽全都枯黃了', n:'森林靈獸・新芽鹿', s:'@V：鹿角上的新芽全都枯黃了…', thx:'新芽鹿鹿角又冒出嫩綠的新芽！'},
+  {img:102, alt:108, realm:0, inst:6, vil:'boar', attr:'魔法音色（音樂盒）', badge:'🦊', bname:'藍鈴徽章', t:'藍花狐：背上的藍色小花都閉起來了', n:'森林靈獸・藍花狐', s:'@V：背上的藍色小花都閉起來了…', thx:'藍花狐藍花一朵一朵重新綻放！'},
+  {img:103, alt:109, realm:0, inst:8, vil:'owl', attr:'節奏音色（小鼓）', badge:'🐻', bname:'苔球徽章', t:'苔苔熊：身上的青苔乾巴巴', n:'森林靈獸・苔苔熊', s:'@V：身上的青苔乾巴巴，蘑菇都垂頭了…', thx:'苔苔熊青苔又變得軟綿綿、蘑菇站直了！'},
+  {img:104, alt:110, realm:0, inst:3, vil:'wolf', attr:'魔法高音（鈴鐺）', badge:'🐰', bname:'花冠徽章', t:'花冠兔：透明翅膀破了', n:'森林靈獸・花冠兔', s:'@V：透明翅膀破了，飛不起來…', thx:'花冠兔翅膀閃著金光，又能飛了！'},
+  {img:105, alt:111, realm:0, inst:2, vil:'scorpion', attr:'銅管音色（小號）', badge:'🐉', bname:'葉尾徽章', t:'葉尾龍：尾巴上的藤蔓葉子掉光了', n:'森林靈獸・葉尾龍', s:'@V：尾巴上的藤蔓葉子掉光了…', thx:'葉尾龍尾巴長滿新葉，開心地捲成一圈！'},
+  {img:106, alt:112, realm:0, inst:9, vil:'raven', attr:'風之音色（豎琴）', badge:'🦉', bname:'彩羽徽章', t:'彩羽梟：彩虹羽毛褪成灰色', n:'森林靈獸・彩羽梟', s:'@V：彩虹羽毛褪成灰色…', thx:'彩羽梟羽毛又亮出七彩的顏色！'},
   {img:113, realm:1, inst:1, vil:'panther', attr:'木管音色（直笛）', badge:'🦦', bname:'荷傘徽章', t:'荷葉獺：手上的荷葉傘破了一個洞', n:'水域靈獸・荷葉獺', s:'@V：手上的荷葉傘破了一個洞…', thx:'荷葉獺荷葉傘又變得圓圓亮亮！'},
   {img:114, realm:1, inst:9, vil:'boar', attr:'風之音色（豎琴）', badge:'🦌', bname:'晶角徽章', t:'水晶鹿：水晶鹿角裂開了', n:'水域靈獸・水晶鹿', s:'@V：水晶鹿角裂開了…', thx:'水晶鹿水晶鹿角又透出彩虹光！'},
   {img:115, realm:1, inst:8, vil:'owl', attr:'節奏音色（小鼓）', badge:'🐸', bname:'蓮花徽章', t:'蓮蓮蛙：背上的蓮花全都閉起來', n:'水域靈獸・蓮蓮蛙', s:'@V：背上的蓮花全都閉起來…', thx:'蓮蓮蛙背上的蓮花開成粉紅色！'},
@@ -1041,7 +1038,17 @@ const BEASTS = [
   {img:136, realm:2, inst:1, vil:'raven', attr:'木管音色（直笛）', badge:'🐉', bname:'雲朵徽章', t:'雲朵龍：身上的雲朵被吹散', n:'天空靈獸・雲朵龍', s:'@V：身上的雲朵被吹散…', thx:'雲朵龍身上的雲朵又蓬蓬軟軟！'}
 ];
 BEASTS.forEach(b=>{ const V=VILLAINS[b.vil]; b.s=b.s.replace('@V：',V.short+V.did+'，'); });
-const beastImg = (b,cls='') => `<img class="${cls}" src="${b.img>100?'spirits':'beasts'}/${b.img}.webp" alt="${b.n}" draggable="false">`;
+const spSrc = n => `${n>100?'spirits':'beasts'}/${n}.webp`;
+const beastImg = (b,cls='') => `<img class="${cls}" src="${spSrc(b.img)}" ${b.alt?`data-a="${spSrc(b.img)}" data-b="${spSrc(b.alt)}"`:''} alt="${b.n}" draggable="false">`;
+/* 兩格動畫：有兩個動作的靈獸，每隔幾秒一閃星光換姿勢（遊戲中受傷時不動，治好才換成第二個動作） */
+setInterval(()=>{
+  document.querySelectorAll('img[data-b]').forEach((im,i)=>{
+    if(!im.offsetParent || im.classList.contains('noanim')) return;
+    setTimeout(()=>{ im.classList.remove('poseSwap'); void im.offsetWidth; im.classList.add('poseSwap');
+      setTimeout(()=>{ im.src = im.getAttribute('src')===im.dataset.a ? im.dataset.b : im.dataset.a; },170); }, i*260);
+  });
+},3400);
+[101,102,103,104,105,106].forEach(n=>{ const i=new Image(); i.src=spSrc(n+6); });   // 預先載入第二個動作
 
 const SOLFA = [
   {n:'Do', pc:0, f:261.63},{n:'Re', pc:2, f:293.66},{n:'Mi', pc:4, f:329.63},
@@ -1440,7 +1447,7 @@ function loadRound(){
   $('beast').style.display = R.boss?'none':''; $('boss').style.display = R.boss?'':'none';
   $('band1').style.display = $('band2').style.display = R.boss?'none':'';
   $('mood').style.display = R.boss?'none':'';
-  if(!R.boss) $('beast').innerHTML=beastImg(b);
+  if(!R.boss) $('beast').innerHTML=beastImg(b,'noanim');
   const vil=$('villain'); vil.className='villain'; vil.innerHTML = (!R.boss && b.vil) ? vilImg(b.vil)+`<span>${VILLAINS[b.vil].short}</span>` : '';
   $('fogMon').innerHTML = (!R.boss && b.vil) ? vilImg(b.vil,'fmHead') : '<div class="fe l"></div><div class="fe r"></div><div class="fm"></div>';
   $('boss').className='boss bossImg'; $('boss').style.scale=''; $('boss').style.filter='';
@@ -2273,6 +2280,7 @@ function healed(now){
   const stars = fog<0.4 ? 3 : (fog<0.7 ? 2 : 1);
   results.push({r:R, secs, stars, ok:true});
   if(!R.boss) dexRecord(R.beast, stars, secs); else rsStop();
+  { const im=$('beast').querySelector('img[data-b]'); if(!R.boss && im){ im.classList.remove('noanim'); im.classList.add('poseSwap'); setTimeout(()=>im.src=im.dataset.b,170); } }
   if(!R.boss && R.beast.vil){ $('villain').classList.add('flee'); setTimeout(()=>toast(`💨 ${VILLAINS[R.beast.vil].short}逃走了！`,'#c4b5fd'),200); }
   document.body.classList.remove('tooLoud'); $('fog').classList.remove('on'); clearFog(); stopDemo(); showCount(0);
   if(R.boss){ endGame(true); return; }
@@ -2535,7 +2543,7 @@ function beastSound(b){
   }
 }
 // ---- 章節與森林大合奏 ----
-const CHAPTERS=[{name:'森林篇・晨露小徑',ids:[0,1,2,3]},{name:'森林篇・苔蘚山丘',ids:[4,5,6,7]},{name:'森林篇・星光樹梢',ids:[8,9,10,11]},{name:'水域篇・荷花池',ids:[12,13,14,15]},{name:'水域篇・珊瑚溪',ids:[16,17,18,19]},{name:'水域篇・瀑布潭',ids:[20,21,22,23]},{name:'天空篇・彩虹雲端',ids:[24,25,26,27]},{name:'天空篇・月光高空',ids:[28,29,30,31]},{name:'天空篇・星星城堡',ids:[32,33,34,35]}];
+const CHAPTERS=[{name:'森林篇・晨露小徑',ids:[0,1,2]},{name:'森林篇・苔蘚山丘',ids:[3,4,5]},{name:'水域篇・荷花池',ids:[6,7,8,9]},{name:'水域篇・珊瑚溪',ids:[10,11,12,13]},{name:'水域篇・瀑布潭',ids:[14,15,16,17]},{name:'天空篇・彩虹雲端',ids:[18,19,20,21]},{name:'天空篇・月光高空',ids:[22,23,24,25]},{name:'天空篇・星星城堡',ids:[26,27,28,29]}];
 const chapOf=i=>CHAPTERS.findIndex(c=>c.ids.includes(i));
 const chapDone=ci=>{ const C=dexCls(); return CHAPTERS[ci].ids.every(i=>C[BEASTS[i].img]); };
 // 森林大合奏（C 大調、8 小節）

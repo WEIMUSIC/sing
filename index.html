@@ -658,6 +658,19 @@ body:not(.setupClosed) #setup .launcher{display:none}
 .lSum{font-size:clamp(13px,1.8vh,16px);opacity:.85;background:#0006;padding:3px 14px;border-radius:999px;text-align:center}
 body.opening #setup>.launcher:not(.landed){opacity:0;translate:0 50px}
 #setup>.launcher{transition:translate 1s cubic-bezier(.2,1.2,.4,1),opacity .9s}
+
+/* 首頁的靈獸圖鑑：一本會發光、漂浮的魔法書 */
+.dexBtn.dexBook{right:auto;left:clamp(16px,4vw,70px);top:auto;bottom:clamp(30px,9vh,110px);width:clamp(120px,13vw,190px);aspect-ratio:200/240;padding:0;border-radius:0;
+  background:none!important;box-shadow:none!important;animation:bookFloat 3.4s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,214,120,.55));transition:filter .2s}
+.dexBook svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:10% 50%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.dexBook:hover{filter:drop-shadow(0 14px 18px rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(255,233,168,.95))}
+.dexBook:hover svg{transform:perspective(500px) rotateY(-16deg) scale(1.04)}
+.dexBook .bkTitle{position:absolute;left:28%;right:6%;top:60%;text-align:center;font-family:'Huninn','Noto Sans TC',sans-serif;font-size:clamp(17px,1.9vw,26px);color:#fff3c4;
+  text-shadow:0 2px 0 #0b2a3c,0 0 10px #ffd36b;line-height:1.1;letter-spacing:.06em;pointer-events:none}
+.dexBook .bkCount{position:absolute;left:28%;right:6%;top:76%;text-align:center;font-size:clamp(11px,1.1vw,14px);font-weight:900;color:#0b2a3c;background:#ffe9a8;border-radius:999px;padding:1px 6px;pointer-events:none}
+.dexBook::after{content:'✦';position:absolute;right:-6%;top:-4%;font-size:clamp(18px,2vw,28px);color:#fff7c2;text-shadow:0 0 10px #ffd36b;animation:bkTwinkle 1.6s ease-in-out infinite}
+@keyframes bookFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+@keyframes bkTwinkle{50%{opacity:.25;transform:scale(.6) rotate(40deg)}}
 </style>
 </head>
 <body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -669,7 +682,28 @@ body.opening #setup>.launcher:not(.landed){opacity:0;translate:0 50px}
   <button class="pageBack" id="pageBack" type="button" title="回上一頁">⬅ 回上一頁</button>
   <h1 class="bigTitle" aria-label="歌聲靈獸治癒所"><span class="tl" style="--i:0">🎵</span> <span class="tl" style="--i:2">歌</span><span class="tl" style="--i:3">聲</span><span class="tl" style="--i:4">靈</span><span class="tl" style="--i:5">獸</span><span class="tl" style="--i:6">治</span><span class="tl" style="--i:7">癒</span><span class="tl" style="--i:8">所</span> <span class="tl" style="--i:10">🎵</span></h1>
   <div class="sub">森林裡的靈獸受傷了！用全班的歌聲收集能量，把牠們治好吧！</div>
-  <button class="dexBtn" id="dexOpen" type="button">📖 靈獸圖鑑</button>
+  <button class="dexBtn dexBook" id="dexOpen" type="button" aria-label="打開靈獸圖鑑">
+    <svg viewBox="0 0 200 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="bkCov" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c8a8f"/><stop offset=".55" stop-color="#16566a"/><stop offset="1" stop-color="#0d3348"/></linearGradient>
+        <linearGradient id="bkGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b7791f"/></linearGradient>
+        <radialGradient id="bkGem" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9be7ff"/><stop offset="1" stop-color="#2563eb"/></radialGradient>
+      </defs>
+      <path d="M38 30 L176 24 Q184 24 184 32 L184 214 Q184 222 176 222 L38 228 Z" fill="#f6ead0"/>
+      <path d="M44 214 L176 210" stroke="#d6c39a" stroke-width="2"/><path d="M44 220 L176 216" stroke="#d6c39a" stroke-width="2"/>
+      <rect x="16" y="14" width="160" height="206" rx="10" fill="url(#bkCov)" stroke="url(#bkGold)" stroke-width="4"/>
+      <rect x="16" y="14" width="24" height="206" rx="8" fill="#0b2a3c" opacity=".55"/>
+      <path d="M28 14 V220" stroke="url(#bkGold)" stroke-width="3"/>
+      <rect x="50" y="30" width="112" height="174" rx="8" fill="none" stroke="url(#bkGold)" stroke-width="2" stroke-dasharray="6 4" opacity=".9"/>
+      <g fill="url(#bkGold)"><path d="M150 14 h26 v26 q-14 -2 -26 -26z"/><path d="M150 220 h26 v-26 q-14 2 -26 26z"/><path d="M40 14 h14 q-4 10 -14 14z"/><path d="M40 220 h14 q-4 -10 -14 -14z"/></g>
+      <circle cx="106" cy="98" r="30" fill="none" stroke="url(#bkGold)" stroke-width="3"/>
+      <path d="M106 70 l7 18 19 1 -15 12 5 19 -16 -11 -16 11 5 -19 -15 -12 19 -1z" fill="url(#bkGold)"/>
+      <circle cx="106" cy="99" r="7" fill="url(#bkGem)"/>
+      <path d="M150 220 v20 l8 -7 8 7 v-20" fill="#e94b8a"/>
+    </svg>
+    <span class="bkTitle">靈獸圖鑑</span>
+    <span class="bkCount" id="bkCount"></span>
+  </button>
   <div class="launcher" id="launcher">
     <button class="lStart" id="lStart" type="button">▶ 開始治療</button>
     <button class="lGear" id="lGear" type="button" title="打開遊戲設定"><span class="gi">⚙️</span><span>遊戲設定</span></button>
@@ -2537,6 +2571,7 @@ async function makeHighlight(raw, goodT, tonic){
 function renderCls(){
   const opts=Object.keys(DEX.classes).map(n=>`<option ${n===DEX.cur?'selected':''}>${n.replace(/</g,'&lt;')}</option>`).join('');
   $('clsSel').innerHTML=opts; $('dexCls').innerHTML=opts;
+  const C0=dexCls(); $('bkCount').textContent=`已收集 ${BEASTS.filter(x=>C0[x.img]).length} / ${BEASTS.length}`;
 }
 function setCls(n){ DEX.cur=n; dexCls(); dexSaveLS(); renderCls(); if($('dex').classList.contains('show')) renderDex(); }
 $('clsSel').onchange=e=>setCls(e.target.value);

@@ -434,7 +434,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 #game .healed .tchip{font-size:clamp(13px,1.9vh,18px)}
 #game .top,#game .stage,.track,.aux{align-self:stretch;width:auto}
 #game .stage{flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:stretch}
-#game .side,#game .cname,#game #melody,#game #miniMeter,#game #cardPitch{display:none!important}
+#game .stage>.side,#game .cname,#game #melody,#game #miniMeter,#game #cardPitch{display:none!important}
 #game .center{height:100%;width:100%;justify-content:space-between}
 #game .story{margin:0;font-size:clamp(15px,2.3vh,22px);background:rgba(30,20,80,.45);padding:2px 18px;border-radius:999px;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #game .cardRow{flex:1 1 0;min-height:0;height:auto;align-items:center}
@@ -735,6 +735,11 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
 
 /* 全螢幕按鈕 */
 .fsHome{left:auto!important;right:24px;top:20px}
+
+/* 開場介紹變暗時，最上方工具列和最下方功能列仍然清楚可用 */
+#game .top,#game .aux{position:relative;z-index:16}
+#game .healed{z-index:16}
+#game{overflow:hidden}
 </style>
 </head>
 <body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>

@@ -727,6 +727,11 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
 
 #setup .pClose{background:linear-gradient(180deg,#fff7d6,#ffd36b)!important;color:#3b0764!important;border:1.5px solid #b7791f!important;box-shadow:0 3px 0 #b7791f!important;font-weight:900}
 #setup .pClose:hover{filter:brightness(1.05)}
+
+/* 標題兩側：金色音符（跟魔法陣同色） */
+#setup h1.bigTitle .tlNote{width:.82em;height:.9em;vertical-align:-.08em;margin:0 .08em;filter:drop-shadow(0 0 8px rgba(255,214,120,.9)) drop-shadow(0 3px 0 rgba(76,29,149,.8))}
+#setup h1.bigTitle .tlNote .gNote{width:100%;height:100%;display:block;overflow:visible}
+#setup h1.bigTitle .tlNote:last-child .gNote{transform:scaleX(-1)}
 </style>
 </head>
 <body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -736,7 +741,7 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
 <div id="bgScene" aria-hidden="true"><img class="owl" src="bganim/owl.webp" alt=""><img class="dragon" src="bganim/dragon.webp" alt=""><img class="cat" src="bganim/cat.webp" alt=""><img class="deer" src="bganim/deer.webp" alt=""><img class="unicorn" src="bganim/unicorn.webp" alt=""><img class="penguin" src="bganim/penguin.webp" alt=""><img class="whitefox" src="bganim/whitefox.webp" alt=""><img class="orangefox" src="bganim/orangefox.webp" alt=""></div>
 <section id="setup" class="screen show">
   <button class="pageBack" id="pageBack" type="button" title="回上一頁">⬅ 回上一頁</button>
-  <h1 class="bigTitle" aria-label="歌聲靈獸治癒所"><span class="tl" style="--i:0">🎵</span> <span class="tl" style="--i:2">歌</span><span class="tl" style="--i:3">聲</span><span class="tl" style="--i:4">靈</span><span class="tl" style="--i:5">獸</span><span class="tl" style="--i:6">治</span><span class="tl" style="--i:7">癒</span><span class="tl" style="--i:8">所</span> <span class="tl" style="--i:10">🎵</span></h1>
+  <h1 class="bigTitle" aria-label="歌聲靈獸治癒所"><span class="tl tlNote" style="--i:0"><svg class="gNote" viewBox="0 0 60 64" aria-hidden="true"><defs><linearGradient id="gnA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".55" stop-color="#f7cf5c"/><stop offset="1" stop-color="#c88a1e"/></linearGradient></defs><g fill="url(#gnA)" stroke="#8a5a12" stroke-width="1.6" stroke-linejoin="round"><path d="M19 12 L55 4 L55 14 L19 22 Z"/><rect x="17" y="14" width="4.6" height="36" rx="1.5"/><rect x="50.6" y="6" width="4.6" height="36" rx="1.5"/><ellipse cx="13" cy="51" rx="10" ry="7.5" transform="rotate(-22 13 51)"/><ellipse cx="46.6" cy="43" rx="10" ry="7.5" transform="rotate(-22 46.6 43)"/></g><g fill="#fff" opacity=".85"><circle cx="9.5" cy="48.5" r="2.2"/><circle cx="43" cy="40.5" r="2.2"/></g></svg></span> <span class="tl" style="--i:2">歌</span><span class="tl" style="--i:3">聲</span><span class="tl" style="--i:4">靈</span><span class="tl" style="--i:5">獸</span><span class="tl" style="--i:6">治</span><span class="tl" style="--i:7">癒</span><span class="tl" style="--i:8">所</span> <span class="tl tlNote" style="--i:10"><svg class="gNote" viewBox="0 0 60 64" aria-hidden="true"><defs><linearGradient id="gnB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".55" stop-color="#f7cf5c"/><stop offset="1" stop-color="#c88a1e"/></linearGradient></defs><g fill="url(#gnB)" stroke="#8a5a12" stroke-width="1.6" stroke-linejoin="round"><path d="M19 12 L55 4 L55 14 L19 22 Z"/><rect x="17" y="14" width="4.6" height="36" rx="1.5"/><rect x="50.6" y="6" width="4.6" height="36" rx="1.5"/><ellipse cx="13" cy="51" rx="10" ry="7.5" transform="rotate(-22 13 51)"/><ellipse cx="46.6" cy="43" rx="10" ry="7.5" transform="rotate(-22 46.6 43)"/></g><g fill="#fff" opacity=".85"><circle cx="9.5" cy="48.5" r="2.2"/><circle cx="43" cy="40.5" r="2.2"/></g></svg></span></h1>
   <div class="sub">森林裡的靈獸受傷了！用全班的歌聲收集能量，把牠們治好吧！</div>
   <button class="dexBtn dexBook" id="dexOpen" type="button" aria-label="打開靈獸圖鑑">
     <svg viewBox="0 0 200 240" aria-hidden="true">

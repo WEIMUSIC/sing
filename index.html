@@ -765,6 +765,19 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
 .editBox #edCancel{justify-self:start}
 .edFoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .edFoot .edMsg{flex:1;font-weight:800;color:#bbf7d0}
+
+/* 下方音軌佔畫面 2/3；上方：靈獸卡在左、提示與能量在右 */
+#game .track{flex:0 0 calc((100vh - 6.2vh - 6.5vh - 5vh) * 2 / 3)}
+#game .stage{min-height:0}
+#game .center{display:grid;grid-template-columns:auto minmax(0,min(48vw,720px));grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:2.4vw;row-gap:.4vh;
+  justify-content:center;align-items:center;height:100%;width:100%}
+#game .center>.story{grid-column:1/-1;grid-row:1;justify-self:center;margin:0}
+#game .center>.cardRow{grid-column:1;grid-row:2/5;height:100%;min-height:0;display:flex;align-items:stretch}
+#game .beastbox{height:100%!important;min-height:0!important;max-height:100%}
+#game .center>.msg{grid-column:2;grid-row:2;align-self:end;justify-self:start;text-align:left;font-size:clamp(18px,3vh,30px)}
+#game .center>.energy{grid-column:2;grid-row:3;width:100%;margin:0}
+#game .center>.combo{grid-column:2;grid-row:4;justify-self:start}
+#game .villain{right:-40%;width:58%}
 </style>
 </head>
 <body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>

@@ -671,6 +671,26 @@ body.opening #setup>.launcher:not(.landed){opacity:0;translate:0 50px}
 .dexBook::after{content:'✦';position:absolute;right:-6%;top:-4%;font-size:clamp(18px,2vw,28px);color:#fff7c2;text-shadow:0 0 10px #ffd36b;animation:bkTwinkle 1.6s ease-in-out infinite}
 @keyframes bookFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
 @keyframes bkTwinkle{50%{opacity:.25;transform:scale(.6) rotate(40deg)}}
+
+/* 開始治療＝魔法陣 */
+.lStart.magicCircle{position:relative;width:clamp(150px,24vh,250px);aspect-ratio:1;padding:0;border-radius:50%;background:none!important;box-shadow:none!important;animation:none;
+  filter:drop-shadow(0 0 16px rgba(255,214,120,.8)) drop-shadow(0 0 40px rgba(255,190,90,.45));transition:filter .25s,transform .25s}
+.magicCircle svg{width:100%;height:100%;display:block;overflow:visible}
+.magicCircle .mcOuter{animation:mcSpin 18s linear infinite;transform-origin:0 0}
+.magicCircle .mcInner{animation:mcSpin 11s linear infinite reverse;transform-origin:0 0}
+.magicCircle .mcCore{animation:mcPulse 2s ease-in-out infinite;transform-origin:0 0}
+.magicCircle:hover{transform:scale(1.06);filter:drop-shadow(0 0 22px #fff3b0) drop-shadow(0 0 60px rgba(255,200,100,.8))}
+.magicCircle:hover .mcOuter{animation-duration:5s} .magicCircle:hover .mcInner{animation-duration:3s}
+.magicCircle:active{transform:scale(.96)}
+.magicCircle.go{animation:mcGo .65s ease-in forwards}
+.mcLabel{position:absolute;left:50%;bottom:-.2em;transform:translate(-50%,100%);font-family:'Huninn','Noto Sans TC',sans-serif;font-size:clamp(20px,3vh,30px);color:#fff7d6;white-space:nowrap;
+  text-shadow:0 2px 0 #4c1d95,0 0 12px #ffd36b;pointer-events:none}
+@keyframes mcSpin{to{transform:rotate(360deg)}}
+@keyframes mcPulse{50%{transform:scale(1.15);opacity:.75}}
+@keyframes mcGo{0%{transform:scale(1)}40%{transform:scale(1.15) rotate(30deg);filter:drop-shadow(0 0 40px #fff) brightness(1.6)}100%{transform:scale(2.4) rotate(120deg);opacity:0}}
+#setup .launcher{gap:1.6vh}
+#setup .launcher .lGear{margin-top:4.2vh}
+@media (prefers-reduced-motion:reduce){.magicCircle .mcOuter,.magicCircle .mcInner,.magicCircle .mcCore{animation:none}}
 </style>
 </head>
 <body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -705,7 +725,28 @@ body.opening #setup>.launcher:not(.landed){opacity:0;translate:0 50px}
     <span class="bkCount" id="bkCount"></span>
   </button>
   <div class="launcher" id="launcher">
-    <button class="lStart" id="lStart" type="button">▶ 開始治療</button>
+    <button class="lStart magicCircle" id="lStart" type="button" aria-label="開始治療">
+      <svg viewBox="-110 -110 220 220" aria-hidden="true">
+        <defs>
+          <radialGradient id="mcCore" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+          <linearGradient id="mcG" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset="1" stop-color="#f2b84b"/></linearGradient>
+        </defs>
+        <circle r="104" fill="rgba(12,40,60,.35)"/>
+        <g class="mcOuter" fill="url(#mcG)" stroke="url(#mcG)">
+          <circle r="98" fill="none" stroke-width="3"/><circle r="70" fill="none" stroke-width="2"/>
+          <g stroke="none" font-weight="900"><text x="0" y="-80" transform="rotate(0)" font-size="15" text-anchor="middle">♪</text><text x="0" y="-80" transform="rotate(30)" font-size="15" text-anchor="middle">♫</text><text x="0" y="-80" transform="rotate(60)" font-size="15" text-anchor="middle">♩</text><text x="0" y="-80" transform="rotate(90)" font-size="15" text-anchor="middle">♬</text><text x="0" y="-80" transform="rotate(120)" font-size="15" text-anchor="middle">♪</text><text x="0" y="-80" transform="rotate(150)" font-size="15" text-anchor="middle">♫</text><text x="0" y="-80" transform="rotate(180)" font-size="15" text-anchor="middle">♩</text><text x="0" y="-80" transform="rotate(210)" font-size="15" text-anchor="middle">♬</text><text x="0" y="-80" transform="rotate(240)" font-size="15" text-anchor="middle">♪</text><text x="0" y="-80" transform="rotate(270)" font-size="15" text-anchor="middle">♫</text><text x="0" y="-80" transform="rotate(300)" font-size="15" text-anchor="middle">♩</text><text x="0" y="-80" transform="rotate(330)" font-size="15" text-anchor="middle">♬</text></g>
+          <circle r="92" fill="none" stroke-width="1.5" stroke-dasharray="3 7"/>
+        </g>
+        <g class="mcInner" fill="none" stroke="url(#mcG)" stroke-width="2.5">
+          <polygon points="0,-66 57,33 -57,33"/><polygon points="0,66 57,-33 -57,-33"/>
+          <circle r="40" stroke-width="2"/>
+          <g fill="url(#mcG)" stroke="none"><circle cx="0" cy="-66" r="5"/><circle cx="57" cy="33" r="5"/><circle cx="-57" cy="33" r="5"/><circle cx="0" cy="66" r="5"/><circle cx="57" cy="-33" r="5"/><circle cx="-57" cy="-33" r="5"/></g>
+        </g>
+        <circle class="mcCore" r="44" fill="url(#mcCore)"/>
+        <path d="M-9 -15 L17 0 L-9 15 Z" fill="#7c2d12" opacity=".85"/>
+      </svg>
+      <span class="mcLabel">開始治療</span>
+    </button>
     <button class="lGear" id="lGear" type="button" title="打開遊戲設定"><span class="gi">⚙️</span><span>遊戲設定</span></button>
     <div class="lSum" id="lSum"></div>
   </div>
@@ -2553,7 +2594,7 @@ async function makeHighlight(raw, goodT, tonic){
     $('lSum').textContent=[c,pick('遊戲模式'),pick('治療時間'),pick('分組對抗'),pick('靈獸數量')].filter(Boolean).join('・'); };
   $('lGear').onclick=()=>{ B.classList.remove('setupClosed'); };
   $('pClose').onclick=()=>{ B.classList.add('setupClosed'); sum(); };
-  $('lStart').onclick=()=>$('startBtn').click();
+  $('lStart').onclick=()=>{ const m=$('lStart'); m.classList.add('go'); setTimeout(()=>m.classList.remove('go'),1600); $('startBtn').click(); };
   document.querySelector('#setup .panel').addEventListener('click',()=>setTimeout(sum,0));
   setTimeout(sum,0); $('clsSel').addEventListener('change',()=>setTimeout(sum,0));
 })();

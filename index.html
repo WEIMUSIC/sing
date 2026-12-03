@@ -740,6 +740,31 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
 #game .top,#game .aux{position:relative;z-index:16}
 #game .healed{z-index:16}
 #game{overflow:hidden}
+
+/* 修改音符 */
+.sFolder h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.edBtn{margin-left:auto;font:inherit;font-size:13px;font-weight:800;cursor:pointer;color:#3b0764;background:#ffe9a8;border:none;border-radius:999px;padding:3px 10px}
+.edBtn:hover{background:#fff3c4}
+.edTag{font-size:12px;font-family:'Noto Sans TC',sans-serif;background:#f472b6;color:#fff;border-radius:999px;padding:1px 8px}
+.editOv{z-index:45}
+.editBox{width:min(1240px,97vw)}
+.edTabs{display:flex;gap:8px;flex-wrap:wrap;margin:1.2vh 0 .6vh}
+.edTabs button{font:inherit;font-weight:800;cursor:pointer;color:#fff;border-radius:999px;padding:5px 16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,214,120,.4)}
+.edTabs button.on{background:linear-gradient(135deg,rgba(124,92,255,.85),rgba(255,111,181,.85));border-color:#ffe9a8}
+.edHelp{font-size:14px;opacity:.9;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px;line-height:1.7}
+.edHelp b{color:#ffe9a8}
+.edRows{display:flex;flex-direction:column;gap:10px;margin:1.4vh 0}
+.edRow{display:grid;grid-template-columns:5.5em 1fr auto;gap:10px;align-items:start}
+.edRow .lab{font-weight:900;color:#ffe9a8;padding-top:10px}
+.edRow input{width:100%;font:16px/1.4 ui-monospace,'Noto Sans TC',monospace;padding:9px 12px;border-radius:10px;border:1.5px solid rgba(255,214,120,.45);background:rgba(4,18,30,.6);color:#fff}
+.edRow input:focus{outline:2px solid #ffd36b}
+.edRow .chk{grid-column:2;display:flex;flex-wrap:wrap;gap:5px;font-size:13px;margin-top:-4px}
+.edRow .chk span{padding:1px 8px;border-radius:999px;background:rgba(74,222,128,.2);color:#bbf7d0}
+.edRow .chk span.bad{background:rgba(248,113,113,.3);color:#fecaca;font-weight:900}
+.edRow .chk .names{background:none;color:#e9d5ff;opacity:.9}
+.editBox #edCancel{justify-self:start}
+.edFoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.edFoot .edMsg{flex:1;font-weight:800;color:#bbf7d0}
 </style>
 </head>
 <body class="setupClosed"><script>try{if(sessionStorage.getItem('openSeen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('opening')}catch(e){}</script>
@@ -1029,6 +1054,16 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
     <div class="pickSongs" id="pickSongs"></div>
   </div>
 </div>
+<div class="pickOv editOv" id="editOv">
+  <div class="pickBox editBox">
+    <div class="pickHead"><button class="smallbtn" id="edCancel" type="button">◀ 不改了</button><h2 id="edTitle">✏️ 修改音符</h2><span></span></div>
+    <div class="edTabs" id="edTabs"></div>
+    <div class="edHelp">寫法：<b>Do Re Mi Fa Sol La Si</b>（固定唱名）｜高八度加 <b>'</b>（Do'）｜<b>_</b> 八分音符（半拍）｜<b>-</b> 每個多一拍（Sol-- ＝ 3 拍）｜<b>.</b> 附點｜<b>#</b> 升、<b>♭</b> 降（Si♭）｜<b>0</b> 休止一拍｜<b>|</b> 小節線</div>
+    <div class="edRows" id="edRows"></div>
+    <div class="edFoot"><button class="smallbtn" id="edReset" type="button">↺ 還原成原本的</button><span class="edMsg" id="edMsg"></span>
+      <button class="smallbtn" id="edPlayAll" type="button">▶ 試聽整首</button><button class="big" id="edSave" type="button">💾 儲存</button></div>
+  </div>
+</div>
 <!-- ========== OVERLAYS ========== -->
 <div class="overlay" id="introOv">
   <div class="teamBanner" id="introTeam"></div>
@@ -1297,6 +1332,9 @@ document.querySelectorAll('.dvol').forEach(el=>{ el.addEventListener('input',()=
 document.getElementById('dvolTest').onclick=()=>setDemoVol(demoVol,true);
 /* ---- 歌曲清單（唱名泡泡內建＋在同一網站自訂的歌） ---- */
 const SONGS = [...BUILTIN, ...customs.map(s=>({...s, group:'自訂歌曲'}))].filter(s=>s && s.text);
+SONGS.forEach(x=>{ x.orig=x.text; });
+let SONG_EDITS={}; try{ SONG_EDITS=JSON.parse(localStorage.getItem('heal_song_edits')||'{}')||{}; }catch(e){}
+SONGS.forEach(x=>{ if(x.id && SONG_EDITS[x.id]!=null){ x.text=SONG_EDITS[x.id]; x.edited=true; } });
 function fillSongSelect(sel){
   sel.innerHTML='';
   const groups={};
@@ -2708,9 +2746,10 @@ async function makeHighlight(raw, goodT, tonic){
     $('pickTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
     const F={}; G[tab].forEach(([x,i])=>{ const f=folderOf(x); (F[f]=F[f]||[]).push([x,i]); });
     $('pickSongs').innerHTML=Object.keys(F).map(f=>{ const ic=ICON[f]||ICON[Object.keys(ICON).find(k=>f.startsWith(k))]||'🎵';
-      return `<div class="sFolder"><h3>${ic} ${f}</h3><div class="chips">`+F[f].map(([x,i])=>{ const lab=x.name.replace(f,'').replace(/[（）]/g,'').trim()||'整首';
+      return `<div class="sFolder"><h3>${ic} ${f}${F[f].some(([x])=>x.edited)?' <span class="edTag">已修改</span>':''}<button class="edBtn" data-f="${f}" title="修改音符">✏️ 修改音符</button></h3><div class="chips">`+F[f].map(([x,i])=>{ const lab=x.name.replace(f,'').replace(/[（）]/g,'').trim()||'整首';
         return `<button class="sChip ${/全曲|^整首$/.test(lab)||F[f].length===1?'main':''} ${M_is('song')&&cfg.song===i?'cur':''}" data-s="${i}">${lab}</button>`; }).join('')+'</div></div>'; }).join('');
     $('pickSongs').querySelectorAll('.sChip').forEach(b=>b.onclick=()=>go('song',+b.dataset.s));
+    $('pickSongs').querySelectorAll('.edBtn').forEach(b=>b.onclick=()=>openSongEditor(F[b.dataset.f].map(([x,i])=>i), ()=>render()));
     ov.querySelectorAll('.pCard.mode').forEach(c=>c.classList.toggle('cur', M_is(c.dataset.pm)));
   }
   const M_is=m=>cfg.mode===m;
@@ -2742,6 +2781,67 @@ async function makeHighlight(raw, goodT, tonic){
   document.addEventListener('fullscreenchange',upd); document.addEventListener('webkitfullscreenchange',upd);
   addEventListener('keydown',e=>{ if((e.key==='f'||e.key==='F') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey){ toggle(); } });
 })();
+
+/* ===== 修改音符 ===== */
+let ED={fams:[],fi:0,done:null};
+function songFamilies(idxs){
+  // 把同一首歌的「全曲／第幾行」放在一起
+  const key=x=>x.name.replace(/（.*?）/g,'').replace(/\s*第[一二三四五六七八九十]+行$/,'').trim();
+  const fams={}; idxs.forEach(i=>{ const k=key(SONGS[i]); (fams[k]=fams[k]||[]).push(i); });
+  return Object.keys(fams).map(k=>{ const list=fams[k];
+    const full=list.find(i=>SONGS[i].text.includes('\n')) ?? list.find(i=>!/第[一二三四五六七八九十]+行$/.test(SONGS[i].name)) ?? list[0];
+    const lines=list.filter(i=>i!==full && /第[一二三四五六七八九十]+行$/.test(SONGS[i].name));
+    return {name:k, full, lines}; });
+}
+function barLenOf(song){ return song.meter==='2/4'?2 : (song.meter==='3/4'||song.meter==='6/8')?3 : 4; }
+function checkLine(text,song,isFirst){
+  const bars=text.split('|'); const bl=barLenOf(song);
+  const out=bars.map((b,k)=>{ const r=parseSong(b); const n=r.notes.reduce((a,x)=>a+x.beats,0);
+    const pick = isFirst && k===0 && song.pickup && Math.abs(n-song.pickup)<1e-6;
+    return {n, ok: Math.abs(n-bl)<1e-6 || pick || (k===bars.length-1 && n<bl && song.meter==='6/8'), bad:r.bad}; });
+  return out;
+}
+function renderEditor(){
+  const F=ED.fams[ED.fi], song=SONGS[F.full];
+  $('edTitle').textContent='✏️ 修改音符：'+F.name;
+  $('edTabs').innerHTML = ED.fams.length>1 ? ED.fams.map((f,k)=>`<button class="${k===ED.fi?'on':''}" data-k="${k}">${f.name}</button>`).join('') : '';
+  $('edTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ED.fi=+b.dataset.k; renderEditor(); });
+  const lines=song.text.split('\n');
+  $('edRows').innerHTML=lines.map((t,k)=>`<div class="edRow"><div class="lab">${lines.length>1?'第 '+(k+1)+' 行':'音符'}</div>
+    <input data-k="${k}" value="${t.replace(/"/g,'&quot;')}" spellcheck="false"><button class="smallbtn" data-play="${k}" type="button">▶ 試聽</button><div class="chk" id="chk${k}"></div></div>`).join('');
+  $('edRows').querySelectorAll('input').forEach(inp=>{ inp.oninput=()=>chk(+inp.dataset.k); chk(+inp.dataset.k); });
+  $('edRows').querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ const t=$('edRows').querySelector(`input[data-k="${b.dataset.play}"]`).value; playDemo({...song,text:t}); });
+  $('edMsg').textContent = song.edited ? '目前使用的是您修改過的版本' : '';
+  function chk(k){ const t=$('edRows').querySelector(`input[data-k="${k}"]`).value, r=checkLine(t,song,k===0);
+    const names=parseSong(t).notes.map(x=>x.rest?'休':NM(x.n)+(OC(x.n)>0?"'":'')).join(' ');
+    $('chk'+k).innerHTML=r.map((b,j)=>`<span class="${b.ok&&!b.bad.length?'':'bad'}">第${j+1}小節 ${+b.n.toFixed(2)} 拍${b.bad.length?'・看不懂：'+b.bad.join(' '):''}</span>`).join('')+`<span class="names">♪ ${names}</span>`; }
+}
+function openSongEditor(idxs, done){
+  ED={fams:songFamilies(idxs), fi:0, done};
+  FLATS=ED.fams.some(f=>SONGS[f.full].flat);
+  renderEditor(); $('editOv').classList.add('show');
+}
+function saveEdits(){ try{ localStorage.setItem('heal_song_edits',JSON.stringify(SONG_EDITS)); }catch(e){} }
+function applyFamily(F, lines){
+  const full=SONGS[F.full], text=lines.join('\n');
+  const set=(x,t)=>{ if(!x.id){ x.text=t; return; } if(t===x.orig){ delete SONG_EDITS[x.id]; x.edited=false; } else { SONG_EDITS[x.id]=t; x.edited=true; } x.text=t; };
+  set(full,text);
+  if(lines.length>1) F.lines.forEach(i=>{ const m=SONGS[i].name.match(/第([一二三四五六七八九十]+)行$/); const n='一二三四五六七八九十'.indexOf(m[1]); if(lines[n]!=null) set(SONGS[i],lines[n]); });
+  saveEdits();
+}
+$('edSave').onclick=()=>{
+  const F=ED.fams[ED.fi], lines=[...$('edRows').querySelectorAll('input')].map(i=>i.value.trim());
+  if(lines.some(t=>!parseSong(t).notes.length)){ $('edMsg').textContent='⚠ 有一行沒有音符，請檢查'; return; }
+  applyFamily(F,lines); $('edMsg').textContent='✔ 已儲存！之後就會用這個版本'; toast('💾 音符已儲存');
+  if(ED.done) ED.done();
+};
+$('edReset').onclick=()=>{
+  const F=ED.fams[ED.fi];
+  [F.full,...F.lines].forEach(i=>{ const x=SONGS[i]; x.text=x.orig; x.edited=false; delete SONG_EDITS[x.id]; });
+  saveEdits(); renderEditor(); $('edMsg').textContent='↺ 已還原成原本的音符'; if(ED.done) ED.done();
+};
+$('edPlayAll').onclick=()=>{ const song=SONGS[ED.fams[ED.fi].full]; playDemo({...song,text:[...$('edRows').querySelectorAll('input')].map(i=>i.value).join('\n')}); };
+$('edCancel').onclick=()=>{ stopDemo(); $('editOv').classList.remove('show'); };
 /* 首頁 → 遊戲：鏡頭衝進森林 */
 (function(){
   const sb=$('startBtn'), orig=sb.onclick;

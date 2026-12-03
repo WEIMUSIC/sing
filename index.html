@@ -444,7 +444,7 @@ body.tooLoud .loudAlert{opacity:1;transform:translateX(-50%) scale(1)}
 #game .combo{margin-top:2px;height:1.2em;font-size:clamp(14px,2vh,18px)}
 .track{flex:0 0 31vh;position:relative;border-radius:18px;background:linear-gradient(180deg,rgba(20,12,60,.82),rgba(36,22,90,.82));border:2px solid #ffffff38;box-shadow:inset 0 0 30px #0006;overflow:hidden}
 .track canvas{position:absolute;inset:0;width:100%;height:100%}
-.trCap{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:clamp(15px,2.2vh,21px);font-weight:900;opacity:.8;white-space:nowrap;pointer-events:none}
+.trCap{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:clamp(20px,3.2vh,34px);font-weight:900;opacity:.8;white-space:nowrap;pointer-events:none}
 .aux{flex:0 0 6.5vh;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .auxMic{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;height:100%}
 .auxFace{font-size:clamp(22px,3.4vh,34px)}
@@ -2237,7 +2237,7 @@ function trSize(){
   if(r.width!==TR.W||r.height!==TR.H||d!==TR.dpr){ TR.W=r.width; TR.H=r.height; TR.dpr=d; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); }
   TR.ctx=cv.getContext('2d'); TR.ctx.setTransform(d,0,0,d,0,0); return true;
 }
-const trLabelW=()=>Math.max(70,Math.min(110,TR.W*0.065));
+const trLabelW=()=>Math.max(90,Math.min(180,TR.W*0.095));
 const trLineX=()=>trLabelW()+(TR.W-trLabelW())*0.13;
 const trY=v=>{ const top=22,bot=TR.H-14; return top+(TR.smax-v)/(TR.smax-TR.smin)*(bot-top); };
 function trSeq(){
@@ -2313,13 +2313,13 @@ function trDraw(Q,lineX,ppu,show,now){
     c.strokeStyle = isT ? 'rgba(255,211,107,.55)' : 'rgba(255,255,255,.12)'; c.lineWidth = isT?2:1;
     c.beginPath(); c.moveTo(lw,y); c.lineTo(W,y); c.stroke();
     const nm=(v>=12?'高 ':v<0?'低 ':'')+PC_NAME[pc];
-    c.font=`900 ${Math.max(13,Math.min(22,gap*1.5))}px system-ui,sans-serif`;
+    c.font=`900 ${Math.max(18,Math.min(46,gap*1.05))}px system-ui,sans-serif`;
     c.fillStyle = isT ? '#ffd36b' : 'rgba(255,255,255,.78)';
     c.fillText(nm, lw-10, y);
   }
   c.fillStyle='rgba(0,0,0,.18)'; c.fillRect(0,0,lw,H);
   // 長條
-  const bh=Math.max(16,Math.min(34,gap*1.7));
+  const bh=Math.max(24,Math.min(62,gap*1.55));
   Q.items.forEach(it=>{
     const x=lineX+(it.start-TR.pos)*ppu, w=Math.max(10,it.dur*ppu-8);
     if(x>W+10 || x+w<lw-40) return;
@@ -2330,8 +2330,8 @@ function trDraw(Q,lineX,ppu,show,now){
     rr(c,x,y-bh/2,w,bh,bh/2); c.fillStyle=it.col; c.fill();
     c.shadowBlur=0;
     c.lineWidth = isCur?3:1.5; c.strokeStyle = isCur ? (TR.hit?'#fff7cc':'#ffffffcc') : '#ffffff66'; c.stroke();
-    if(w>34){ c.fillStyle='#fff'; c.textAlign='left'; c.font=`900 ${Math.min(20,bh*0.62)}px system-ui,sans-serif`;
-      c.shadowColor='#0009'; c.shadowBlur=3; const r0=Math.max(13,Math.min(22,gap*1.2)); let tx=x+12; if(x<lineX+r0+4 && x+w>lineX) tx=lineX+r0+8; if(tx<x+w-20) c.fillText(it.name, tx, y+1); }
+    if(w>34){ c.fillStyle='#fff'; c.textAlign='left'; c.font=`900 ${Math.min(42,bh*0.72)}px system-ui,sans-serif`;
+      c.shadowColor='#0009'; c.shadowBlur=3; const r0=Math.max(16,Math.min(32,gap*0.95)); let tx=x+12; if(x<lineX+r0+4 && x+w>lineX) tx=lineX+r0+8; if(tx<x+w-20) c.fillText(it.name, tx, y+1); }
     c.restore();
   });
   // 判定線
@@ -2343,13 +2343,13 @@ function trDraw(Q,lineX,ppu,show,now){
   for(let i=1;i<TR.trail.length;i++){
     const a=TR.trail[i-1], b=TR.trail[i]; if(a.v===null||b.v===null) continue;
     const xa=lineX-(now-a.t)*sp, xb=lineX-(now-b.t)*sp; if(xb<lw) continue;
-    c.strokeStyle=ST_COL[b.st]||'#fff'; c.globalAlpha=Math.max(0,1-(now-b.t)/2.2)*.9; c.lineWidth=6;
+    c.strokeStyle=ST_COL[b.st]||'#fff'; c.globalAlpha=Math.max(0,1-(now-b.t)/2.2)*.9; c.lineWidth=10;
     c.beginPath(); c.moveTo(Math.max(lw,xa),trY(a.v)); c.lineTo(xb,trY(b.v)); c.stroke();
   }
   c.globalAlpha=1;
   // 孩子的光點
   if(show && TR.cy!==null){
-    const y=trY(Math.max(TR.smin+.3,Math.min(TR.smax-.3,TR.cy))), col=ST_COL[TR.status]||'#fff', r=Math.max(13,Math.min(22,gap*1.2));
+    const y=trY(Math.max(TR.smin+.3,Math.min(TR.smax-.3,TR.cy))), col=ST_COL[TR.status]||'#fff', r=Math.max(16,Math.min(32,gap*0.95));
     c.save(); c.shadowColor=col; c.shadowBlur=TR.hit?34:18;
     const g=c.createRadialGradient(lineX,y,1,lineX,y,r); g.addColorStop(0,'#fff'); g.addColorStop(.45,'#fff'); g.addColorStop(1,col);
     c.fillStyle=g; c.beginPath(); c.arc(lineX,y,r,0,7); c.fill(); c.restore();

@@ -971,6 +971,7 @@ body:not(.setupClosed) #setup .dexBook{z-index:0;pointer-events:none;opacity:.35
       <button class="smallbtn" id="demoBtn" style="display:none">🔊 示範</button>
       <button class="smallbtn" id="playRef" style="display:none">🔁 重聽示範</button>
       <button class="smallbtn" id="timbreBtn" style="display:none"></button>
+      <button class="smallbtn" id="metroBtn" type="button" style="display:none">🥁 節拍器：開</button>
       <span class="volCtl" title="示範音量（鍵盤 ↑ ↓ 也可以調）">🔊 <input type="range" class="dvol" min="1" max="10" step="1"> <b class="dvolNum"></b></span>
       <button class="smallbtn" id="calBtn">🎚 校正</button></div>
   </div>
@@ -1473,8 +1474,9 @@ function click(accent){
   if(!actx) return;
   const len=Math.floor(actx.sampleRate*0.03), b=actx.createBuffer(1,len,actx.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);   // 雜訊滴答聲，不會被當成唱歌
-  const s=actx.createBufferSource(), g=actx.createGain(); s.buffer=b; g.gain.value=accent?.5:.25;
-  s.connect(g).connect(actx.destination); s.start();
+  const s=actx.createBufferSource(), g=actx.createGain(), bp=actx.createBiquadFilter(); s.buffer=b;
+  bp.type='bandpass'; bp.frequency.value=accent?3200:2400; bp.Q.value=2.5; g.gain.value=accent?3.2:2;
+  s.connect(bp).connect(g).connect(demoBus||actx.destination); s.start();
 }
 const noteFreq = n => 261.63*Math.pow(2,(SEMI[DG(n)]+12*OC(n)+(SH(n)?1:0))/12);
 const notePc = n => (SEMI[DG(n)]+(SH(n)?1:0))%12;
@@ -1508,6 +1510,8 @@ function prepSong(){
   S.totalBeats=sing.reduce((a,x)=>a+x.beats,0);
   // 每個音能給的能量：跟拍＝按拍子長短分；慢慢練＝每個音一樣多
   S.share=S.notes.map(x=>x.rest?0:(cfg.pace==='beat'? 100*x.beats/S.totalBeats : 100/sing.length));
+  { let a=0; S.cum=S.notes.map(x=>{ const c=a; a+=x.beats; return c; }); }
+  S.barLen = song.meter==='2/4'?2 : song.meter==='3/4'||song.meter==='6/8'?3 : 4;
   S.pass=1;
   buildStrip();
   restartSong();
@@ -1515,8 +1519,7 @@ function prepSong(){
 function restartSong(){
   S.ni=0; S.t=0; S.hold=0; S.gain=S.notes.map(()=>0);
   [...$('stripIn').children].forEach(c=>c.classList.remove('ok','miss'));
-  if(cfg.pace==='beat'){ S.phase='count'; S.countT=0; S.lastTick=-1; }
-  else { S.phase='play'; skipRests(); }
+  S.phase='count'; S.countT=0; S.lastTick=-1; S.metro=-1;
   markStrip();
 }
 function skipRests(){ while(S.ni<S.notes.length && S.notes[S.ni].rest) S.ni++; }
@@ -1742,10 +1745,20 @@ function beginRound(){
   if(cfg.tutorial && idx===0 && !tutDone){ startTutorial(); return; }
   reallyBegin();
 }
+async function syncMetroBtn(){ const b=$('metroBtn'); if(!b) return; b.style.display=(M==='song'&&cfg.pace==='beat')?'':'none'; b.textContent='🥁 節拍器：'+(cfg.metro===false?'關':'開'); }
+document.getElementById('metroBtn').onclick=()=>{ cfg.metro = cfg.metro===false; syncMetroBtn(); };
+async function songIntroDemo(){
+  const song=SONGS[cfg.song]; if(!song) return;
+  const lines=song.text.split('\n'), first=lines.length>1;
+  S.demoFirst=first; S.demoing=true;
+  await playDemo({...song, text: first? lines[0] : song.text});
+  S.demoT0=demoUntil - parseSong(first?lines[0]:song.text).notes.reduce((a,x)=>a+x.beats,0)*60/(song.tempo||96);
+  S.demoSp=60/(song.tempo||96);
+}
 function reallyBegin(){
   tBeast=performance.now(); playT=0; last=performance.now(); rsStart();
   if(M==='echo') startEcho();
-  if(M==='song') restartSong();
+  if(M==='song'){ restartSong(); songIntroDemo(); } syncMetroBtn();
   if(M==='note') hintNote(5);          // 一開始先聽 5 秒目標音
 }
 $('goBtn').onclick=beginRound;
@@ -1870,8 +1883,8 @@ function step(dt, now){
   if(actx && demoUntil>actx.currentTime){
     tBeast+=dt*1000;                     // 聽的時間不算進治療時間
     const left=Math.ceil(demoUntil-actx.currentTime);
-    if(M==='echo' || hintOn){   // 聽的時候：畫面正中央大字提醒＋倒數
-      $('lbText').textContent = M==='echo' ? '👂 靈獸在唱，仔細聽！' : `👂 先聽目標音「${target.hi?'高音 ':''}${target.n}」`;
+    if(M==='echo' || hintOn || (M==='song' && S.demoing)){   // 聽的時候：畫面正中央大字提醒＋倒數
+      $('lbText').textContent = M==='echo' ? '👂 靈獸在唱，仔細聽！' : (M==='song' && S.demoing) ? (S.demoFirst?'🎧 先聽示範第一句':'🎧 先聽示範') : `👂 先聽目標音「${target.hi?'高音 ':''}${target.n}」`;
       $('lbNum').textContent = Math.max(1,left); $('listenBig').classList.add('show'); listenShown=true;
     }
     $('msg').textContent = M==='echo' ? '👂 靈獸在唱，仔細聽…' : hintOn ? `🔊 先聽目標音「${target.hi?'高音 ':''}${target.n}」… ${left}` : '🔊 示範中，請仔細聽…'; $('msg').style.color='#9be7ff';
@@ -1881,6 +1894,7 @@ function step(dt, now){
     return;
   }
   if(hintOn){ hintOn=false; }
+  if(S.demoing){ S.demoing=false; S.countT=0; S.lastTick=-1; }
   if(listenShown){ listenShown=false; $('listenBig').classList.remove('show'); toast('🎤 換你們唱！'); $('toast').classList.add('big'); setTimeout(()=>$('toast').classList.remove('big'),1300); }
   playT+=dt;
   // ---- 現在要唱的音（tpc＝音名類別；null＝這時候不用唱；choir 模式不看音高）----
@@ -1889,7 +1903,12 @@ function step(dt, now){
     if(S.phase==='count' && !TUT){
       S.countT+=dt; const beat=Math.floor(S.countT/S.beatSec);
       if(beat!==S.lastTick && beat<4){ S.lastTick=beat; click(beat===0); showCount(4-beat); }
-      if(S.countT>=4*S.beatSec){ S.phase='play'; S.t=0; showCount(0); markStrip(); }
+      if(S.countT>=4*S.beatSec){ S.phase='play'; S.t=0; showCount(0); if(cfg.pace!=='beat') skipRests(); markStrip(); toast('🎤 開始唱！'); }
+    }
+    // 跟拍時：節拍器（可在下方關掉）
+    if(S.phase==='play' && cfg.pace==='beat' && cfg.metro!==false && !TUT){
+      const bt=Math.floor(((S.cum[S.ni]||0)*S.beatSec + S.t)/S.beatSec);
+      if(bt!==S.metro){ S.metro=bt; click(bt % S.barLen===0); }
     }
     const nt=S.notes[S.ni];
     if(S.phase==='play' && nt && !nt.rest) tpc=notePc(nt.n);
@@ -2171,6 +2190,8 @@ function trSeq(){
       acc+=d; });
     if(S.ni>=S.notes.length) accCur=acc;
     const nt=S.notes[S.ni];
+    const dEl = (S.demoing && actx && S.demoT0) ? Math.max(0,(actx.currentTime-S.demoT0)/S.demoSp) : null;
+    if(dEl!==null){ return {items,pos: beat? dEl*S.beatSec : dEl, beat, span:beat?Math.max(4.5,8*S.beatSec):8, cur:null}; }
     pos = beat ? (S.phase==='count' ? -(4*S.beatSec-(S.countT||0)) : accCur+S.t)
                : accCur + (nt&&!nt.rest ? Math.min(1,S.hold/HOLD)*nt.beats*0.85 : 0);
     return {items,pos,beat,span:beat?Math.max(4.5,8*S.beatSec):8,cur};

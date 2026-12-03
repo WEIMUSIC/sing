@@ -1075,13 +1075,23 @@ const NAME_MAP={do:0,re:1,mi:2,fa:3,sol:4,so:4,la:5,si:6,ti:6};
 const MAX_N=11; // 直笛範圍：低Do ~ 高Sol
 // 升記號用 .5 表示（例如 Fa♯ = 3.5）
 const DG=n=>Math.floor(n)%7,OC=n=>Math.floor(Math.floor(n)/7),SH=n=>n%1!==0;
-const NM=n=>NAMES[DG(n)]+(SH(n)?'♯':'');
+let FLATS=false;
+const NM=n=>SH(n)&&FLATS ? NAMES[(DG(n)+1)%7]+'♭' : NAMES[DG(n)]+(SH(n)?'♯':'');
 const freq=n=>523.25*Math.pow(2,(SEMI[DG(n)]+12*OC(n)+(SH(n)?1:0))/12);
 
 const SG=["Mi'. Fa'_ Mi'_ Sol_ Fa_ Re'_ | Do'- Mi- | Sol. La_ Si_ Fa'_ La_ Fa'_ | Mi'---",
   "Mi'. Fa'_ Mi'_ Sol_ Fa_ Re'_ | Do'- Mi- | Sol. La_ Si_ Fa'_ La_ Si_ | Do'---",
   "Si. Do'_ Re'_ Sol_ Fa_ Re'_ | Do'. Sol_ Mi'- | Re'. Re'_ Re'_ Re'_ Mi'_ Re'_ | Re'---",
   "Mi'. Fa'_ Mi'_ Sol_ Fa_ Re'_ | Do'- Mi- | Sol. La_ Si_ Fa'_ Mi'_ Re'_ | Do'---"];
+const DY=["Fa Fa_ Re_ Do Re_ Fa_ | Fa-- 0 | Fa Sol_ Re_ Do Re_ Sol_ | Sol-- 0",
+  "La Fa_ Re_ La Fa_ Re_ | Sol. Fa_ Re- | Si♭ Si♭ Re Fa | Sol-- 0",
+  "Fa Fa_ Re_ Do Re_ Fa_ | Fa-- 0 | Fa Sol_ Re_ Do Re_ Sol_ | Sol-- 0",
+  "La Fa_ Re_ La Fa_ Re_ | Sol. Fa_ Re- | Si♭ Si♭ Re Fa | Sol-- 0",
+  "Sol Do Mi Re_ Mi_ | Fa-- 0 | La_ Sol_ La_ Sol_ La Fa | Si♭ Do'_ Si♭_ La Fa",
+  "Sol--_ Do'_ Re'_ Do'_ | Sol-- 0 | La_ Sol_ La_ Sol_ La Fa | Si♭ Do'_ Si♭_ La Fa",
+  "Sol--_ Do'_ Re'_ Do'_ | Sol-- 0 | Fa Fa_ Re_ Do Re_ Fa_ | Fa-- 0",
+  "Fa Fa_ Re_ Do Re_ Sol_ | Sol-- 0 | La Fa_ Re_ La Fa_ Re_ | Sol. Fa_ Re-",
+  "Si♭ Si♭ Re Fa | Sol-- 0 | Sol Do Mi Re_ Mi_ | Fa-- 0"];
 const BUILTIN=[
   {id:'mary3',group:'三年級',name:'瑪莉有隻小綿羊（全曲）',tempo:108,text:"Si La Sol La | Si Si Si- | La La La- | Si Si Si-\nSi La Sol La | Si Si Si- | La La Si La | Sol---"},
   {id:'mary3l1',group:'三年級',name:'瑪莉有隻小綿羊 第一行',tempo:108,text:"Si La Sol La | Si Si Si- | La La La- | Si Si Si-"},
@@ -1092,6 +1102,8 @@ const BUILTIN=[
   {id:'old3l3',group:'三年級',name:'王老先生有塊地 第三行',tempo:100,meter:'2/4',text:"Sol_ Sol_ Sol_ Re_ | Sol_ Sol_ Sol | Sol_ Sol_ Sol_ Sol_ | Sol_ Sol_ Sol_ Sol_"},
   {id:'old3l4',group:'三年級',name:'王老先生有塊地 第四行',tempo:100,meter:'2/4',text:"Sol_ Sol_ Sol_ Re_ | Mi_ Mi_ Re | Si_ Si_ La_ La_ | Sol-"},
   {id:'lull3',group:'三年級',name:'搖籃曲',tempo:80,text:"Si- La La | Sol-- 0 | Si Si La La | Sol-- 0 | Sol Sol La La | Si Si La- | Sol Sol La La | Si Si La- | Si- La La | Sol-- 0"},
+  {id:'dy',group:'六年級',flat:true,name:'但願人長久（全曲）',tempo:76,text:DY.join('\n')},
+  ...DY.map((t,i)=>({id:'dy'+(i+1),group:'六年級',flat:true,name:`但願人長久 第${'一二三四五六七八九'[i]}行`,tempo:76,text:t})),
   {id:'sg',group:'六年級',name:'夕陽中的銀髮（全曲）',tempo:88,text:SG.join('\n')},
   ...SG.map((t,i)=>({id:'sg'+(i+1),group:'六年級',name:`夕陽中的銀髮 第${'一二三四'[i]}行`,tempo:88,text:t})),
   {id:'lh1',group:'六年級',name:'燈塔 第一部',tempo:96,meter:'6/8',pickup:.5,text:"Sol_ | Mi' Mi'_ Mi' Do'_ | Re'_ Do'_ La_ Sol Sol_ | Do' Do'_ Do'_ Re'_ Mi'_ | Re'_-- Sol_\nMi' Mi'_ Mi' Do'_ | Re'_ Do'_ La_ Sol Sol_ | Do' Do'_ Si_ Do'_ Re'_ | Do'_-- Do'_\nRe' Re'_ Re' Re'_ | Mi' Mi'_ Mi' Mi'_ | Fa' Mi'_ Mi'_ Re'_ Do'_ | Re'_-- Sol_\nMi' Mi'_ Mi' Do'_ | Re'_ Do'_ La_ Sol Sol_ | Do' Do'_ Si_ Do'_ Re'_ | Do'_--"},
@@ -1136,11 +1148,11 @@ function parseSong(text){
     const m=s.match(/^(sol|so|do|re|mi|fa|la|si|ti|[0-7])/i);
     if(!m){bad.push(raw);continue;}
     const b=m[1].toLowerCase(),rest=s.slice(m[1].length);
-    if(/[^'’^ˊ\-_.·#♯]/.test(rest)){bad.push(raw);continue;}
+    if(/[^'’^ˊ\-_.·#♯♭]/.test(rest)){bad.push(raw);continue;}
     let deg=/[0-7]/.test(b)?(b==='0'?-1:+b-1):NAME_MAP[b];
     let half=0,dash=0,dot=false,sharp=0;
     for(const c of rest){
-      if("'’^ˊ".includes(c))oct++;else if(c==='-')dash++;else if(c==='_')half++;else if(c==='#'||c==='♯')sharp=.5;else dot=true;
+      if("'’^ˊ".includes(c))oct++;else if(c==='-')dash++;else if(c==='_')half++;else if(c==='#'||c==='♯')sharp=.5;else if(c==='♭')sharp=-.5;else dot=true;
     }
     let beats=Math.pow(.5,half)+dash; if(dot)beats*=1.5;
     if(deg<0){notes.push({rest:true,beats});continue;}
@@ -1484,6 +1496,7 @@ document.getElementById('demoSetup').onclick=()=>playDemo(SONGS[cfg.song]);
 const S={notes:[],ni:0,t:0,phase:'idle',countT:0,lastTick:-1,gain:[],hold:0,share:[],totalBeats:0,pass:1};
 function prepSong(){
   const song=SONGS[cfg.song];
+  FLATS=!!song.flat;
   S.notes=parseSong(song.text).notes;
   S.beatSec = 60/((song.tempo||96)*(cfg.pace==='beat'?cfg.speed:1));
   const sing=S.notes.filter(x=>!x.rest);
@@ -2652,7 +2665,7 @@ async function makeHighlight(raw, goodT, tonic){
   const ov=$('pickOv'); let tab=null;
   const folderOf=x=>x.folder||x.name.replace(/（.*?）|\s*第.+$/g,'').trim();
   const groups=()=>{ const g={}; SONGS.forEach((x,i)=>{ const k=x.group||'兒歌'; (g[k]=g[k]||[]).push([x,i]); }); return g; };
-  const ICON={'瑪莉有隻小綿羊':'🐑','王老先生有塊地':'🐮','搖籃曲':'🌙','夕陽中的銀髮':'🌇','燈塔':'🗼','國歌':'🎌','國旗歌':'🚩','小蜜蜂':'🐝','小星星':'⭐','倫敦鐵橋':'🌉','歡樂頌':'🎉','音階爬樓梯':'🪜','高音挑戰':'🏔️'};
+  const ICON={'但願人長久':'🌕','瑪莉有隻小綿羊':'🐑','王老先生有塊地':'🐮','搖籃曲':'🌙','夕陽中的銀髮':'🌇','燈塔':'🗼','國歌':'🎌','國旗歌':'🚩','小蜜蜂':'🐝','小星星':'⭐','倫敦鐵橋':'🌉','歡樂頌':'🎉','音階爬樓梯':'🪜','高音挑戰':'🏔️'};
   function render(){
     const G=groups(), keys=Object.keys(G); if(!tab||!G[tab]) tab=keys.includes((SONGS[cfg.song]||{}).group||'兒歌')?((SONGS[cfg.song]||{}).group||'兒歌'):keys[0];
     $('pickTabs').innerHTML=keys.map(k=>`<button class="${k===tab?'on':''}" data-t="${k}">${k}</button>`).join('');
